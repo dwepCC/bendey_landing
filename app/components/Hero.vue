@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { RouterLink } from 'vue-router'
 import { WHATSAPP_URL } from '../config/contact.js'
 
 defineProps({
@@ -137,18 +136,18 @@ onUnmounted(() => {
               <span class="text-sm font-bold uppercase tracking-wide text-white">Prueba gratis</span>
               <span class="text-[11px] text-white/70">1 mes completo</span>
             </button>
-            <RouterLink
+            <NuxtLink
               to="/precios"
               class="inline-flex flex-1 flex-col items-center justify-center rounded-xl border-2 border-bendey-navy/15 bg-white px-5 py-3.5 transition hover:border-bendey-navy/30 hover:shadow-sm sm:max-w-[220px]"
             >
               <span class="text-sm font-bold uppercase tracking-wide text-bendey-navy">Ver planes</span>
               <span class="text-[11px] text-bendey-navy/60">Precios y comparación</span>
-            </RouterLink>
+            </NuxtLink>
           </div>
 
           <!-- Acciones secundarias -->
           <div class="flex flex-wrap items-center gap-3">
-            <RouterLink
+            <NuxtLink
               to="/apps"
               class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-bendey-navy transition hover:border-slate-300 hover:shadow-sm"
             >
@@ -159,7 +158,7 @@ onUnmounted(() => {
                   d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02Z"
                 />
               </svg>
-            </RouterLink>
+            </NuxtLink>
             <a
               :href="WHATSAPP_URL"
               target="_blank"

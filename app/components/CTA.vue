@@ -1,5 +1,4 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { WHATSAPP_URL } from '../config/contact.js'
 
 const emit = defineEmits(['register'])
@@ -19,12 +18,12 @@ const emit = defineEmits(['register'])
           Regístrate ahora y accede a tu panel en minutos. Sin contratos rígidos,
           implementación guiada y soporte cercano.
         </p>
-        <RouterLink
+        <NuxtLink
           to="/apps"
           class="inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy-mid underline-offset-4 hover:text-bendey-gold-dark hover:underline"
         >
           O descarga nuestras apps y prueba primero
-        </RouterLink>
+        </NuxtLink>
       </div>
 
       <div class="flex flex-col items-start gap-3 md:items-end">

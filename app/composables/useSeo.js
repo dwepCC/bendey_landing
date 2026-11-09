@@ -6,7 +6,9 @@ const OG_IMAGE = `${SITE_URL}/og-image.png`
 
 export function useSeo({ title, description, image = OG_IMAGE, type = 'website' } = {}) {
   const route = useRoute()
-  const url = `${SITE_URL}${route.path}`
+  // Con barra final: es la URL que el hosting sirve con 200 (sin barra redirige).
+  const path = route.path.endsWith('/') ? route.path : `${route.path}/`
+  const url = `${SITE_URL}${path}`
 
   useSeoMeta({
     title,

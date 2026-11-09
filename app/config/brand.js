@@ -7,7 +7,7 @@ export const brand = {
   tagline: 'Plataforma integral para facturación electrónica y gestión empresarial',
 }
 
-// `to` = ruta real (RouterLink). `section` = sección de la home; hace scroll suave
+// `to` = ruta real (NuxtLink). `section` = sección de la home; hace scroll suave
 // SIN escribir el # en la URL (Módulos/Características no tienen página propia).
 export const homeNavigation = [
   { label: 'Inicio', to: '/' },

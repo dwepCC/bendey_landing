@@ -1,5 +1,4 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { brand, homeNavigation } from '../config/brand.js'
 import { PHONE_DISPLAY, WHATSAPP_URL } from '../config/contact.js'
 import Navbar from '../components/Navbar.vue'
@@ -261,7 +260,7 @@ const PLATFORM = {
             <a class="legal-link" :href="WHATSAPP_URL" target="_blank" rel="noopener noreferrer">{{ PHONE_DISPLAY }}</a>.
           </p>
           <p class="mt-6">
-            <RouterLink to="/" class="legal-link font-semibold">← Volver al inicio</RouterLink>
+            <NuxtLink to="/" class="legal-link font-semibold">← Volver al inicio</NuxtLink>
           </p>
         </section>
       </article>

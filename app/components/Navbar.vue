@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
   brand: { type: Object, required: true },
@@ -46,7 +46,9 @@ function handleNavigate() {
 }
 
 function isActive(item) {
-  if (item.to) return route.path === item.to
+  // El hosting sirve /precios/ (con barra); se compara sin la barra final.
+  const strip = (p) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
+  if (item.to) return strip(route.path) === strip(item.to)
   return false
 }
 
@@ -68,7 +70,7 @@ const headerClass = computed(() => {
     :class="headerClass"
   >
     <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-      <RouterLink to="/" class="flex items-center gap-3" @click="handleNavigate">
+      <NuxtLink to="/" class="flex items-center gap-3" @click="handleNavigate">
         <img
           v-if="brand.logoSrc"
           :src="brand.logoSrc"
@@ -81,19 +83,19 @@ const headerClass = computed(() => {
             <span class="text-sm font-semibold text-bendey-gold">{{ brand.subname }}</span>
           </span>
         </div>
-      </RouterLink>
+      </NuxtLink>
 
       <div class="hidden items-center gap-8 md:flex">
         <div class="flex items-center gap-6 text-sm font-medium" :class="dark ? 'text-slate-300' : 'text-slate-600'">
           <template v-for="item in navigation" :key="item.label">
-            <RouterLink
+            <NuxtLink
               v-if="item.to"
               :to="item.to"
               class="transition-colors hover:text-bendey-gold"
               :class="isActive(item) ? 'text-bendey-gold font-semibold' : (dark ? '' : 'hover:text-bendey-navy-mid')"
             >
               {{ item.label }}
-            </RouterLink>
+            </NuxtLink>
             <button
               v-else-if="item.section"
               type="button"
@@ -149,7 +151,7 @@ const headerClass = computed(() => {
       >
         <div class="flex flex-col gap-3 text-sm font-medium">
           <template v-for="item in navigation" :key="item.label">
-            <RouterLink
+            <NuxtLink
               v-if="item.to"
               :to="item.to"
               class="rounded-lg px-3 py-2 transition"
@@ -157,7 +159,7 @@ const headerClass = computed(() => {
               @click="handleNavigate"
             >
               {{ item.label }}
-            </RouterLink>
+            </NuxtLink>
             <button
               v-else-if="item.section"
               type="button"

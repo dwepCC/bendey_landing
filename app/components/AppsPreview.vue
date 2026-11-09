@@ -1,5 +1,4 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { useApplications } from '../composables/useApplications.js'
 import { appVisual, downloadChannelLabels } from '../composables/applicationDownloads.js'
 
@@ -37,12 +36,12 @@ function appImage(app) {
             Descarga directa o desde Microsoft Store y Google Play — instalación rápida y enlaces siempre actualizados.
           </p>
         </div>
-        <RouterLink
+        <NuxtLink
           to="/apps"
           class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-bendey-gold px-6 py-3 text-sm font-bold text-bendey-navy shadow-md transition hover:bg-bendey-gold-dark"
         >
           Ver todas las apps
-        </RouterLink>
+        </NuxtLink>
       </div>
 
       <div v-if="loading" class="flex justify-center py-12">
@@ -50,7 +49,7 @@ function appImage(app) {
       </div>
 
       <div v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <RouterLink
+        <NuxtLink
           v-for="app in visibleApplications.slice(0, 3)"
           :key="app.code || app.name"
           to="/apps"
@@ -100,7 +99,7 @@ function appImage(app) {
               </svg>
             </span>
           </div>
-        </RouterLink>
+        </NuxtLink>
       </div>
     </div>
   </section>

@@ -1,5 +1,4 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { useApplications } from '../composables/useApplications.js'
 
 defineEmits(['register'])
@@ -27,7 +26,7 @@ const { visibleApplications, loading } = useApplications()
         </p>
       </div>
       <div class="flex flex-col gap-3 sm:flex-row">
-        <RouterLink
+        <NuxtLink
           to="/apps"
           class="inline-flex items-center justify-center gap-2 rounded-xl bg-bendey-gold px-8 py-3.5 text-sm font-bold text-bendey-navy shadow-lg transition hover:bg-bendey-gold-dark"
         >
@@ -38,7 +37,7 @@ const { visibleApplications, loading } = useApplications()
               d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02Z"
             />
           </svg>
-        </RouterLink>
+        </NuxtLink>
         <button
           type="button"
           class="inline-flex items-center justify-center rounded-xl border-2 border-white/25 px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"

@@ -1,5 +1,4 @@
 <script setup>
-import { RouterLink } from 'vue-router'
 import { useApplications } from '../composables/useApplications.js'
 import { buildDownloadRows, appVisual } from '../composables/applicationDownloads.js'
 import { brand, appsNavigation } from '../config/brand.js'
@@ -231,12 +230,12 @@ function appImage(app) {
           >
             Comenzar gratis
           </button>
-          <RouterLink
+          <NuxtLink
             to="/"
             class="rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/15"
           >
             Conocer Bendey Cloud
-          </RouterLink>
+          </NuxtLink>
         </div>
       </div>
     </section>
@@ -245,7 +244,7 @@ function appImage(app) {
     <section class="mx-auto max-w-5xl px-6 pb-16">
       <h2 class="text-center text-2xl font-bold tracking-tight text-bendey-navy">¿Ya la instalaste? Aprende a usarla</h2>
       <div class="mt-6 grid gap-4 sm:grid-cols-2">
-        <RouterLink
+        <NuxtLink
           to="/tutorial-bendey-erp"
           class="group rounded-2xl bg-white p-6 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
         >
@@ -253,8 +252,8 @@ function appImage(app) {
           <p class="mt-1 text-lg font-bold text-bendey-navy">Cómo usar Bendey ERP</p>
           <p class="mt-1 text-sm text-slate-500">Configura tu empresa, vende, emite comprobantes SUNAT, controla inventario y más.</p>
           <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy group-hover:text-bendey-gold">Ver tutorial →</span>
-        </RouterLink>
-        <RouterLink
+        </NuxtLink>
+        <NuxtLink
           to="/tutorial-bendey-resto"
           class="group rounded-2xl bg-white p-6 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
         >
@@ -262,7 +261,7 @@ function appImage(app) {
           <p class="mt-1 text-lg font-bold text-bendey-navy">Cómo usar Bendey Resto</p>
           <p class="mt-1 text-sm text-slate-500">Configura tu carta, atiende mesas, envía comandas a cocina, cobra y factura.</p>
           <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy group-hover:text-bendey-gold">Ver tutorial →</span>
-        </RouterLink>
+        </NuxtLink>
       </div>
     </section>
 

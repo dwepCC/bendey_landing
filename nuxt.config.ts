@@ -20,9 +20,20 @@ export default defineNuxtConfig({
   },
 
   // Base del sitio para canonical, OG y sitemap automático (@nuxtjs/sitemap).
+  // trailingSlash: el hosting de bendey.cloud sirve cada página en su carpeta y
+  // redirige /precios -> /precios/ (301). Sitemap, canonical y enlaces internos
+  // usan la forma con barra para que Google no vea redirecciones ni canónicas
+  // que apuntan a una URL que redirige (avisos de Search Console del 26-oct/9-nov).
   site: {
     url: 'https://bendey.cloud',
     name: 'Bendey Cloud',
+    trailingSlash: true,
+  },
+
+  experimental: {
+    defaults: {
+      nuxtLink: { trailingSlash: 'append' },
+    },
   },
 
   runtimeConfig: {
@@ -34,8 +45,8 @@ export default defineNuxtConfig({
 
   // Redirects heredados del router de la SPA (301 en estático).
   routeRules: {
-    '/descargas': { redirect: '/apps' },
-    '/terminos-y-condiciones': { redirect: '/terminos' },
+    '/descargas': { redirect: '/apps/' },
+    '/terminos-y-condiciones': { redirect: '/terminos/' },
   },
 
   nitro: {
