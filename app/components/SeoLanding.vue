@@ -5,7 +5,7 @@
 // H1, intro, bloques y bullets, más el enlazado interno a las páginas hermanas.
 import { brand, homeNavigation } from '~/config/brand.js'
 import { WHATSAPP_URL } from '~/config/contact.js'
-const { lp } = useCountry()
+const { lp, copy } = useCountry()
 
 defineProps({
   eyebrow: { type: String, default: '' },
@@ -106,7 +106,7 @@ const { openRegister } = useRegister()
         <div class="rounded-2xl bg-bendey-navy px-8 py-12 text-center">
           <h2 class="text-2xl font-extrabold text-white sm:text-3xl">Empieza hoy con tu prueba gratis</h2>
           <p class="mx-auto mt-3 max-w-xl text-white/70">
-            1 mes completo para probar Bendey con los datos de tu negocio. Sin instalar nada por la web.
+            {{ copy.trialCta }}
           </p>
           <button
             type="button"

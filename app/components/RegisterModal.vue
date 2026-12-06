@@ -77,8 +77,10 @@ function formatPlanPrice(plan) {
     minimumFractionDigits: 0,
     maximumFractionDigits: c.currency === 'PEN' ? 0 : 2,
   }).format(Number(plan.price))
-  // Bolsa (Ecuador): el precio es el de la bolsa de comprobantes del año.
-  return plan.quota_mode === 'bolsa' ? `${price}/año` : `${price}/mes`
+  // Bolsa (Ecuador): el precio es el de la bolsa de comprobantes del año. Los planes en dólares se
+  // publican sin IVA (como en /ec/precios), así que se aclara.
+  const iva = c.currency === 'USD' ? ' + IVA' : ''
+  return plan.quota_mode === 'bolsa' ? `${price}/año${iva}` : `${price}/mes${iva}`
 }
 
 function initSelectedPlan() {

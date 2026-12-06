@@ -17,6 +17,7 @@ const props = defineProps({
 })
 
 const { openRegister } = useRegister()
+const { copy } = useCountry()
 const activeId = ref(props.sections[0]?.id || '')
 
 function scrollToId(id, attempts = 12) {
@@ -145,7 +146,7 @@ onUnmounted(() => observer?.disconnect())
             <div class="rounded-2xl bg-bendey-navy px-8 py-10 text-center">
               <h2 class="text-2xl font-extrabold text-white">¿List{{ 'o' }} para empezar?</h2>
               <p class="mx-auto mt-3 max-w-xl text-white/70">
-                Crea tu cuenta y prueba {{ appName }} con los datos de tu negocio. Prueba gratis de 1 mes.
+                Crea tu cuenta y prueba {{ appName }} con los datos de tu negocio. Prueba gratis: {{ copy.trialShort }}.
               </p>
               <button
                 type="button"

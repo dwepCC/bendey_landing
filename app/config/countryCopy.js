@@ -33,6 +33,8 @@ export const COUNTRY_COPY = {
     pricingDocs: 'Facturación electrónica (boletas y facturas)',
     pricingIntro:
       'Empieza con una prueba gratis de 1 mes. Sin contratos rígidos: activa solo las herramientas que necesitas, cancela cuando quieras y escala cuando tu negocio crezca.',
+    trialShort: '1 mes completo',
+    trialCta: '1 mes completo para probar Bendey con los datos de tu negocio. Sin instalar nada por la web.',
     appsErpGuide: 'Configura tu empresa, vende, emite comprobantes SUNAT, controla inventario y más.',
     registerHint: 'Solo empresas con RUC activo en SUNAT pueden registrarse',
     seo: {
@@ -77,6 +79,8 @@ export const COUNTRY_COPY = {
     pricingDocs: 'Facturación electrónica (facturas, notas y retenciones)',
     pricingIntro:
       'Prueba gratis 3 meses. Después compras una bolsa de comprobantes que vale un año; si se te acaba antes, compras otra y se te suman los que te quedaban.',
+    trialShort: '3 meses completos',
+    trialCta: '3 meses completos para probar Bendey con los datos de tu negocio. Sin instalar nada por la web.',
     appsErpGuide: 'Configura tu empresa, vende, emite comprobantes del SRI, controla inventario y más.',
     registerHint: 'RUC de 13 dígitos registrado en el SRI',
     seo: {
@@ -86,7 +90,7 @@ export const COUNTRY_COPY = {
       homeSchema:
         'Plataforma en la nube de facturación electrónica SRI, POS, inventario, compras, caja y restaurantes para negocios en Ecuador.',
       pricingDescription:
-        'Conoce los planes de Bendey Cloud en dólares: facturación electrónica SRI, POS, inventario y más. Prueba gratis 1 mes y elige el plan que se ajusta a tu negocio.',
+        'Conoce los planes de Bendey Cloud en dólares: facturación electrónica SRI, POS, inventario y más. Prueba gratis 3 meses y elige el plan que se ajusta a tu negocio.',
       posTitle: 'Punto de Venta (POS) para tu negocio en Ecuador | Bendey Cloud',
     },
   },

@@ -47,7 +47,7 @@ const MENU = [
   { id: 'menu:conocer', label: '🚀 Conocer Bendey' },
   { id: 'menu:planes', label: '💰 Planes y precios' },
   { id: 'menu:demo', label: '👀 Probar la demo' },
-  { id: 'menu:prueba', label: '🎁 Prueba gratis (1 mes)' },
+  { id: 'menu:prueba', label: '🎁 Prueba gratis' },
   { id: 'menu:pagos', label: '💳 Formas de pago' },
   { id: 'menu:asesor', label: '💬 Hablar con un asesor' },
 ]

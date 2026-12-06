@@ -135,7 +135,7 @@ onUnmounted(() => {
               @click="emit('register')"
             >
               <span class="text-sm font-bold uppercase tracking-wide text-white">Prueba gratis</span>
-              <span class="text-[11px] text-white/70">1 mes completo</span>
+              <span class="text-[11px] text-white/70">{{ copy.trialShort }}</span>
             </button>
             <NuxtLink
               :to="lp('/precios')"
