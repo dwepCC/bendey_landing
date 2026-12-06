@@ -14,6 +14,7 @@ const props = defineProps({
 const emit = defineEmits(['select-plan'])
 
 const { plans, loading, error } = usePlans()
+const { cc, copy } = useCountry()
 
 // ——— Toggle de ciclo (mensual/trimestral/semestral/anual) ———
 // Debe coincidir con database.SaasCycle* / CycleMonthsFromBilling en el backend, y con el mismo
@@ -61,8 +62,15 @@ function savingsLabel(plan) {
   return null
 }
 
+// Moneda del país (soles en Perú, dólares en Ecuador). En dólares se muestran los centavos si los hay.
 function formatPrice(price) {
-  return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 }).format(price)
+  const c = cc.value
+  return new Intl.NumberFormat(c.locale, {
+    style: 'currency',
+    currency: c.currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: c.currency === 'PEN' ? 0 : 2,
+  }).format(price)
 }
 
 // ——— Carrusel ———
@@ -208,7 +216,7 @@ function isFeatured(plan) {
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                       </svg>
                       <span v-if="plan.is_unlimited_documents">Documentos electrónicos ilimitados</span>
-                      <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString('es-PE') }} docs electrónicos / mes</span>
+                      <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString(cc.locale) }} docs electrónicos / mes</span>
                     </li>
                     <!-- Sucursales -->
                     <li v-if="plan.max_branches > 0 || plan.max_branches === 0" class="flex items-start gap-2.5 text-sm text-slate-700">
@@ -231,7 +239,7 @@ function isFeatured(plan) {
                       <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                       </svg>
-                      <span>Facturación electrónica (boletas y facturas)</span>
+                      <span>{{ copy.pricingDocs }}</span>
                     </li>
                     <!-- Marca Bendey removible -->
                     <li v-if="plan.removes_bendey_branding" class="flex items-start gap-2.5 text-sm text-slate-700">
@@ -341,7 +349,7 @@ function isFeatured(plan) {
                       <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
                     <span v-if="plan.is_unlimited_documents">Documentos electrónicos ilimitados</span>
-                    <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString('es-PE') }} docs electrónicos / mes</span>
+                    <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString(cc.locale) }} docs electrónicos / mes</span>
                   </li>
                   <li v-if="plan.max_branches === 0 || plan.max_branches > 0" class="flex items-start gap-2 text-sm text-slate-700">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">
@@ -361,7 +369,7 @@ function isFeatured(plan) {
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">
                       <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
-                    <span>Facturación electrónica (boletas y facturas)</span>
+                    <span>{{ copy.pricingDocs }}</span>
                   </li>
                   <li v-if="plan.removes_bendey_branding" class="flex items-start gap-2 text-sm text-slate-700">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">

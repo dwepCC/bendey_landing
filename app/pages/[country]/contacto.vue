@@ -1,8 +1,9 @@
 <script setup>
 import { brand, homeNavigation } from '~/config/brand.js'
 import { PHONE_DISPLAY, WHATSAPP_URL, TEL_URL } from '~/config/contact.js'
-import { solutionRoutes } from '~/config/seoRoutes.js'
-const { lp } = useCountry()
+import { solutionRoutesFor } from '~/config/seoRoutes.js'
+const { lp, cc } = useCountry()
+const solutionRoutes = computed(() => solutionRoutesFor(cc.value))
 
 const { openRegister } = useRegister()
 

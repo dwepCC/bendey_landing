@@ -17,8 +17,8 @@ useHead({
             url: 'https://bendey.cloud',
             logo: { '@type': 'ImageObject', url: 'https://bendey.cloud/bendey.png' },
             description:
-              'Software en la nube de facturación electrónica y gestión empresarial para negocios en Perú.',
-            areaServed: { '@type': 'Country', name: 'Perú' },
+              'Software en la nube de punto de venta, inventario y gestión empresarial, con facturación electrónica en Perú y Ecuador.',
+            areaServed: ENABLED_COUNTRIES.map((c) => ({ '@type': 'Country', name: c.name })),
             contactPoint: {
               '@type': 'ContactPoint',
               contactType: 'customer support',

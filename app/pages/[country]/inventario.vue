@@ -1,6 +1,8 @@
 <script setup>
 import { relatedTo } from '~/config/seoRoutes.js'
 
+const { cc } = useCountry()
+
 useSeo({
   title: 'Control de Inventario en Tiempo Real | Bendey Cloud',
   description:
@@ -36,6 +38,6 @@ useSoftwareApplicationSchema({
       'Ajustes de inventario',
       'Reportes de movimientos',
     ]"
-    :related="relatedTo('/inventario')"
+    :related="relatedTo('/inventario', cc)"
   />
 </template>

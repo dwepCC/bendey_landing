@@ -1,10 +1,13 @@
 <script setup>
-const modules = [
+import { computed } from 'vue'
+
+const { copy } = useCountry()
+
+// El módulo de facturación y la búsqueda de contactos cambian por país (SUNAT / SRI).
+const modules = computed(() => [
   {
     name: 'Facturación Electrónica',
-    tag: 'SUNAT',
-    description: 'Emite boletas, facturas, notas de crédito y débito electrónicas válidas ante SUNAT. Resúmenes diarios automáticos y control de series por sucursal.',
-    details: ['Boletas y facturas electrónicas', 'Notas de crédito y débito', 'Resúmenes y bajas SUNAT', 'Series por sucursal'],
+    ...copy.value.billingModule,
     icon: 'invoice',
     highlight: true,
   },
@@ -47,7 +50,7 @@ const modules = [
     name: 'Clientes y Proveedores',
     tag: 'Contactos',
     description: 'Directorio centralizado de clientes y proveedores con historial de transacciones, RUC y datos de facturación.',
-    details: ['Búsqueda por RUC o DNI', 'Historial de compras/ventas', 'Datos para comprobantes', 'Segmentación'],
+    details: [copy.value.contactsSearch, 'Historial de compras/ventas', 'Datos para comprobantes', 'Segmentación'],
     icon: 'users',
   },
   {
@@ -64,7 +67,7 @@ const modules = [
     details: ['Gestión de mesas por piso', 'Pantallas de cocina en tiempo real', 'Carta digital configurable', 'Integrado con facturación'],
     icon: 'plate',
   },
-]
+])
 </script>
 
 <template>

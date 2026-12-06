@@ -1,7 +1,7 @@
 // SEO por página en una sola llamada: title, description, canonical propio, Open
 // Graph y Twitter Card. Antes solo existían meta globales en index.html; ahora
 // cada ruta tiene los suyos. La imagen OG es la global del sitio salvo override.
-import { ENABLED_COUNTRIES, countryByCode, countryPath, isCountryPage } from '~/config/countries.js'
+import { ENABLED_COUNTRIES, countryByCode, countryPath, isCountryPage, hasPage } from '~/config/countries.js'
 
 const SITE_URL = 'https://bendey.cloud'
 const OG_IMAGE = `${SITE_URL}/og-image.png`
@@ -14,11 +14,10 @@ function alternates(countryCode, path) {
   const inner = countryCode ? path.replace(new RegExp(`^/${countryCode}(?=/|$)`), '') || '/' : path
   const isHome = inner === '/' || inner === ''
   if (countryCode ? !isCountryPage(inner) : !isHome) return []
-  const links = ENABLED_COUNTRIES.map((c) => ({
-    rel: 'alternate',
-    hreflang: c.locale,
-    href: `${SITE_URL}${withSlash(countryPath(c.code, inner))}`,
-  }))
+  // Solo los países que tienen esa página (los tutoriales son de Perú; SUNAT ↔ SRI se emparejan).
+  const links = ENABLED_COUNTRIES.map((c) => ({ c, path: countryPath(c.code, inner) }))
+    .filter(({ c, path }) => hasPage(c, path.slice(c.code.length + 1) || '/'))
+    .map(({ c, path }) => ({ rel: 'alternate', hreflang: c.locale, href: `${SITE_URL}${withSlash(path)}` }))
   if (isHome) links.push({ rel: 'alternate', hreflang: 'x-default', href: `${SITE_URL}/` })
   return links
 }

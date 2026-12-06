@@ -1,6 +1,8 @@
 <script setup>
 import { relatedTo } from '~/config/seoRoutes.js'
 
+const { cc } = useCountry()
+
 useSeo({
   title: 'Sistema para Restaurantes: comandas, mesas y facturación | Bendey Cloud',
   description:
@@ -36,6 +38,6 @@ useSoftwareApplicationSchema({
       'Carta digital configurable',
       'Integrado con facturación',
     ]"
-    :related="relatedTo('/restaurantes')"
+    :related="relatedTo('/restaurantes', cc)"
   />
 </template>

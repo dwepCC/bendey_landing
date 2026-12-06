@@ -1,7 +1,8 @@
 <script setup>
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { PHONE_DISPLAY, TEL_URL, WHATSAPP_URL } from '../config/contact.js'
-import { solutionRoutes, tutorialRoutes } from '../config/seoRoutes.js'
+import { solutionRoutesFor, tutorialRoutesFor } from '../config/seoRoutes.js'
 import { ENABLED_COUNTRIES, DEFAULT_COUNTRY } from '../config/countries.js'
 
 defineProps({
@@ -11,7 +12,9 @@ defineProps({
 const route = useRoute()
 const router = useRouter()
 const nuxtApp = useNuxtApp()
-const { lp, country } = useCountry()
+const { lp, country, cc } = useCountry()
+const solutionRoutes = computed(() => solutionRoutesFor(cc.value))
+const tutorialRoutes = computed(() => tutorialRoutesFor(cc.value))
 
 // Scroll suave a una sección de la home sin poner el # en la URL (igual que el Navbar).
 function scrollToId(id, attempts = 12) {
@@ -59,6 +62,11 @@ async function goToSection(id) {
               caja y restaurantes en una plataforma en la nube diseñada para empresas
               peruanas que buscan orden, control y crecimiento sin complicaciones.
             </p>
+            <p v-else-if="country?.code === 'ec'" class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
+              Gestiona, factura y crece desde un solo lugar. Bendey Cloud integra
+              facturación electrónica del SRI, punto de venta, inventario, compras,
+              caja y restaurantes en una plataforma en la nube para negocios en Ecuador.
+            </p>
             <p v-else class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
               Gestiona, factura y crece desde un solo lugar. Bendey Cloud integra
               punto de venta, inventario, compras, caja y restaurantes en una plataforma
@@ -90,7 +98,7 @@ async function goToSection(id) {
             </ul>
           </div>
 
-          <div>
+          <div v-if="tutorialRoutes.length">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
               Guías
             </h3>

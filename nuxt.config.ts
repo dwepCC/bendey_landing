@@ -1,8 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
-import { COUNTRY_PAGES, ENABLED_COUNTRIES } from './app/config/countries.js'
-
-// Páginas que antes vivían en la raíz y ahora son de Perú (/precios → /pe/precios/).
-const MOVED_TO_PE = COUNTRY_PAGES.filter((p) => p !== '/')
+import { ENABLED_COUNTRIES, MOVED_TO_PE } from './app/config/countries.js'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

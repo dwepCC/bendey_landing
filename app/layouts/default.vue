@@ -12,6 +12,7 @@ import {
 } from '~/composables/useReferral.js'
 
 const { plans, defaultSignupPlan } = usePlans()
+const { cc } = useCountry()
 const { open, plan, openRegister, closeRegister } = useRegister()
 
 // Referido: mismo comportamiento que la App.vue de la SPA, pero aquí es seguro
@@ -64,7 +65,8 @@ onMounted(async () => {
          el chat IA se reubica/decide en la fase de correcciones. -->
     <ClientOnly>
       <WhatsAppButton />
-      <AssistantChat @register="openRegister" />
+      <!-- El asistente solo atiende Perú: en /ec/ queda WhatsApp. -->
+      <AssistantChat v-if="cc.assistant" @register="openRegister" />
       <RegisterModal
         :open="open"
         :plan="plan"

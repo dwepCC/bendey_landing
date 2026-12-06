@@ -1,11 +1,10 @@
 <script setup>
-const features = [
-  {
-    icon: 'invoice',
-    title: 'Integración directa con SUNAT',
-    description: 'Facturación electrónica homologada. Emite comprobantes válidos, envía resúmenes diarios y gestiona bajas sin salir del sistema.',
-    accent: 'SUNAT',
-  },
+import { computed } from 'vue'
+
+const { copy } = useCountry()
+
+const features = computed(() => [
+  { icon: 'invoice', ...copy.value.billingFeature },
   {
     icon: 'branches',
     title: 'Multi sucursal',
@@ -36,7 +35,7 @@ const features = [
     description: 'Define exactamente qué puede ver y hacer cada usuario. Permisos granulares por módulo, acción y sucursal.',
     accent: 'Seguridad',
   },
-]
+])
 </script>
 
 <template>
@@ -48,7 +47,7 @@ const features = [
             Características principales
           </h2>
           <p class="mt-3 max-w-xl text-slate-600">
-            Diseñado para la realidad del negocio peruano, desde la bodega hasta la cadena de restaurantes.
+            Diseñado para la realidad del negocio {{ copy.adjective }}, desde la bodega hasta la cadena de restaurantes.
           </p>
         </div>
       </div>

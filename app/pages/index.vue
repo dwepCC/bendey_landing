@@ -7,6 +7,8 @@ import { COUNTRIES } from '~/config/countries.js'
 import { WHATSAPP_URL } from '~/config/contact.js'
 
 const { openRegister } = useRegister()
+// Tarjeta de país: enlace si el país tiene sitio, bloque simple si no.
+const NuxtLinkComponent = resolveComponent('NuxtLink')
 
 const navigation = [
   { label: 'Inicio', to: '/' },
@@ -88,7 +90,7 @@ const countries = [
         </p>
         <div class="mt-8 grid gap-4 md:grid-cols-3">
           <component
-            :is="c.to ? resolveComponent('NuxtLink') : 'div'"
+            :is="c.to ? NuxtLinkComponent : 'div'"
             v-for="c in countries"
             :key="c.code"
             :to="c.to || undefined"

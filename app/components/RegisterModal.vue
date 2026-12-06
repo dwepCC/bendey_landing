@@ -4,13 +4,20 @@ import { apiFetch } from '../composables/useApi.js'
 import { getStoredReferral, normalizeReferralCode } from '../composables/useReferral.js'
 import { trackConversion } from '../config/analytics.js'
 import { WHATSAPP_URL } from '../config/contact.js'
-const { lp, country: pageCountry } = useCountry()
+import { ENABLED_COUNTRIES, COUNTRY_LIST } from '../config/countries.js'
+import { COUNTRY_COPY } from '../config/countryCopy.js'
+import { resolveDefaultSignupPlan } from '../composables/usePlans.js'
+const { lp, country: pageCountry, cc } = useCountry()
 
-// País de la empresa: fijo dentro de /pe/ o /ec/; en la portada general se elige primero. Mientras solo
-// Perú tenga sitio, Ecuador y «otro país» se atienden por WhatsApp.
+// País de la empresa: fijo dentro de /pe/ o /ec/; en la portada general se elige primero. «Otro país»
+// (sin paquete de país en el backend) se atiende por WhatsApp.
 const chosenCountry = ref('')
 const signupCountry = computed(() => pageCountry.value?.iso || chosenCountry.value)
-const selfServiceCountries = ['PE']
+const selfServiceCountries = ENABLED_COUNTRIES.filter((c) => c.selfService).map((c) => c.iso)
+// Configuración del país elegido: largo del RUC, si se consulta en línea, moneda.
+const signupCfg = computed(() => COUNTRY_LIST.find((c) => c.iso === signupCountry.value) || cc.value)
+const signupCopy = computed(() => COUNTRY_COPY[signupCfg.value.code])
+const taxDigits = computed(() => signupCfg.value.taxIdDigits)
 
 const props = defineProps({
   plan: { type: Object, default: null },
@@ -26,38 +33,72 @@ const emit = defineEmits(['close'])
 
 const selectedPlanId = ref(null)
 
+// Los planes vienen del layout (país de la página). Si en la portada general se elige otro país, se
+// cargan los suyos (Ecuador en dólares).
+const ownPlans = ref(null)
+watch(signupCountry, async (iso) => {
+  ownPlans.value = null
+  selectedPlanId.value = null
+  resetTaxId()
+  if (!iso || iso === cc.value.iso || !selfServiceCountries.includes(iso)) return
+  try {
+    const res = await apiFetch(`/api/public/plans?country=${iso}`)
+    ownPlans.value = res.data || []
+  } catch {
+    ownPlans.value = []
+  }
+  initSelectedPlan()
+})
+const availablePlans = computed(() => ownPlans.value ?? props.plans)
+const defaultPlanForCountry = computed(() => (ownPlans.value ? resolveDefaultSignupPlan(ownPlans.value) : props.defaultPlan))
+const pagePlan = computed(() => (ownPlans.value ? null : props.plan))
+
 const sortedPlans = computed(() =>
-  [...props.plans].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id),
+  [...availablePlans.value].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id),
 )
 
 const effectivePlan = computed(() => {
   if (selectedPlanId.value) {
-    const found = props.plans.find((p) => p.id === selectedPlanId.value)
+    const found = availablePlans.value.find((p) => p.id === selectedPlanId.value)
     if (found) return found
   }
-  return props.plan || props.defaultPlan || null
+  return pagePlan.value || defaultPlanForCountry.value || null
 })
 
 function formatPlanPrice(plan) {
   if (!plan) return ''
   if (plan.is_free || plan.price === 0) return 'Gratis'
-  return `S/ ${Number(plan.price).toFixed(0)}/mes`
+  const c = signupCfg.value
+  const price = new Intl.NumberFormat(c.locale, {
+    style: 'currency',
+    currency: c.currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: c.currency === 'PEN' ? 0 : 2,
+  }).format(Number(plan.price))
+  return `${price}/mes`
 }
 
 function initSelectedPlan() {
   selectedPlanId.value =
-    props.plan?.id ?? props.defaultPlan?.id ?? sortedPlans.value[0]?.id ?? null
+    pagePlan.value?.id ?? defaultPlanForCountry.value?.id ?? sortedPlans.value[0]?.id ?? null
 }
 
 // ── Estado RUC ──
 const ruc = ref('')
 const rucError = ref('')
 const rucValidating = ref(false)
-const rucData = ref(null) // { razon_social, direccion, ubigeo }
+const rucData = ref(null) // Perú: { razon_social, direccion, ubigeo } de SUNAT. Ecuador: { lookup: false, warning }
+
+function resetTaxId() {
+  ruc.value = ''
+  rucError.value = ''
+  rucData.value = null
+}
 
 // ── Formulario (solo visible tras validar RUC) ──
 const form = ref({
   nombreComercial: '',
+  razonSocial: '',
   email: '',
   phone: '',
   address: '',
@@ -83,7 +124,7 @@ function resetAll() {
   rucError.value = ''
   rucValidating.value = false
   rucData.value = null
-  form.value = { nombreComercial: '', email: '', phone: '', address: '', password: '', passwordConfirm: '', rubro: '' }
+  form.value = { nombreComercial: '', razonSocial: '', email: '', phone: '', address: '', password: '', passwordConfirm: '', rubro: '' }
   showPassword.value = false
   showPasswordConfirm.value = false
   fieldError.value = {}
@@ -93,22 +134,22 @@ function resetAll() {
 
 function onRucInput() {
   // Solo dígitos
-  ruc.value = ruc.value.replace(/\D/g, '').slice(0, 11)
+  ruc.value = ruc.value.replace(/\D/g, '').slice(0, taxDigits.value)
   rucError.value = ''
   if (rucData.value) rucData.value = null
 }
 
 async function validateRUC() {
   rucError.value = ''
-  if (ruc.value.length !== 11) {
-    rucError.value = 'El RUC debe tener exactamente 11 dígitos'
+  if (ruc.value.length !== taxDigits.value) {
+    rucError.value = `El RUC debe tener exactamente ${taxDigits.value} dígitos`
     return
   }
   rucValidating.value = true
   try {
     const res = await apiFetch('/api/public/validate-ruc', {
       method: 'POST',
-      body: JSON.stringify({ ruc: ruc.value }),
+      body: JSON.stringify({ ruc: ruc.value, country: signupCountry.value }),
     })
     rucData.value = res
     form.value.nombreComercial = res.razon_social || ''
@@ -125,6 +166,12 @@ function validateForm() {
   const errs = {}
   if (!form.value.rubro) errs.rubro = 'Elige el tipo de negocio'
   if (!form.value.nombreComercial.trim()) errs.nombreComercial = 'El nombre de la empresa es requerido'
+  // Ecuador no consulta el RUC en línea: razón social y dirección las escribe quien se registra (el
+  // comprobante las imprime) y el backend las exige.
+  if (!signupCfg.value.taxIdLookup) {
+    if (!form.value.razonSocial.trim()) errs.razonSocial = 'La razón social es requerida'
+    if (!form.value.address.trim()) errs.address = 'La dirección del establecimiento es requerida'
+  }
   if (!form.value.email.trim() || !form.value.email.includes('@')) errs.email = 'Correo electrónico inválido'
   if (form.value.password.length < 6) errs.password = 'La contraseña debe tener al menos 6 caracteres'
   if (form.value.password !== form.value.passwordConfirm) errs.passwordConfirm = 'Las contraseñas no coinciden'
@@ -148,6 +195,7 @@ async function submit() {
       method: 'POST',
       body: JSON.stringify({
         name: form.value.nombreComercial.trim(),
+        business_name: signupCfg.value.taxIdLookup ? '' : form.value.razonSocial.trim(),
         ruc: ruc.value,
         email: form.value.email.trim(),
         phone: form.value.phone.trim(),
@@ -167,7 +215,7 @@ async function submit() {
     // solo el plan y su precio.
     trackConversion('CompleteRegistration', {
       content_name: effectivePlan.value?.name || 'Registro',
-      currency: 'PEN',
+      currency: signupCfg.value.currency,
       value: Number(effectivePlan.value?.price) || 0,
     })
     // Un restaurante trabaja desde la app Bendey Resto, no desde el panel web: no lo redirigimos
@@ -197,11 +245,11 @@ async function submit() {
         <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
           <div class="min-w-0">
             <h2 class="text-lg font-bold text-slate-900">Registra tu empresa</h2>
-            <p v-if="effectivePlan" class="text-sm text-bendey-navy-mid">
+            <p v-if="effectivePlan && signupCountry && selfServiceCountries.includes(signupCountry)" class="text-sm text-bendey-navy-mid">
               Plan: <strong>{{ effectivePlan.name }}</strong>
               <span class="text-bendey-navy/60"> · {{ formatPlanPrice(effectivePlan) }}</span>
             </p>
-            <p v-else class="text-sm text-amber-600">No hay planes disponibles. Contacta a soporte.</p>
+            <p v-else-if="signupCountry && selfServiceCountries.includes(signupCountry)" class="text-sm text-amber-600">No hay planes disponibles. Contacta a soporte.</p>
           </div>
           <button
             class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
@@ -327,7 +375,7 @@ async function submit() {
         <!-- ── Formulario ── -->
         <form v-else class="px-6 py-5 space-y-5" @submit.prevent="submit">
           <p v-if="!pageCountry" class="text-xs text-slate-500">
-            Empresa en 🇵🇪 Perú ·
+            Empresa en {{ signupCfg.flag }} {{ signupCfg.name }} ·
             <button type="button" class="font-semibold text-bendey-navy underline" @click="chosenCountry = ''">cambiar</button>
           </p>
 
@@ -336,7 +384,7 @@ async function submit() {
             {{ apiError }}
           </div>
 
-          <!-- Rubro primero: define el destino (restaurante → app Bendey Resto) -->
+          <!-- Rubro del negocio (restaurante o comercio) -->
           <div>
             <label class="mb-2 block text-sm font-semibold text-slate-700">¿Qué tipo de negocio tienes?</label>
             <div class="grid gap-2 sm:grid-cols-2">
@@ -347,7 +395,6 @@ async function submit() {
                 @click="form.rubro = 'gastronomico'"
               >
                 <p class="text-sm font-semibold text-slate-900">Restaurante, cafetería o bar</p>
-                <p class="mt-0.5 text-xs text-slate-500">Usarás la app Bendey Resto</p>
               </button>
               <button
                 type="button"
@@ -356,16 +403,10 @@ async function submit() {
                 @click="form.rubro = 'general'"
               >
                 <p class="text-sm font-semibold text-slate-900">Tienda u otro comercio</p>
-                <p class="mt-0.5 text-xs text-slate-500">Usarás el panel web</p>
               </button>
             </div>
             <p v-if="fieldError.rubro" class="mt-1 text-xs text-red-500">{{ fieldError.rubro }}</p>
           </div>
-
-          <p v-if="form.rubro === 'gastronomico'" class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-            Tu restaurante se maneja desde la app <strong>Bendey Resto</strong> (Windows y Android). Créalo aquí y después
-            <NuxtLink :to="lp('/apps')" class="font-semibold text-bendey-navy underline">descarga la app</NuxtLink>.
-          </p>
 
           <!-- Selector de plan -->
           <div v-if="sortedPlans.length">
@@ -409,8 +450,8 @@ async function submit() {
                   v-model="ruc"
                   type="text"
                   inputmode="numeric"
-                  maxlength="11"
-                  placeholder="20123456789"
+                  :maxlength="taxDigits"
+                  :placeholder="signupCfg.taxIdPlaceholder"
                   class="w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-bendey-navy focus:ring-2 focus:ring-bendey-navy/10 pr-8"
                   :class="rucError ? 'border-red-400 bg-red-50' : rucData ? 'border-green-400 bg-green-50' : 'border-slate-300'"
                   :disabled="rucValidating"
@@ -428,7 +469,7 @@ async function submit() {
               </div>
               <button
                 type="button"
-                :disabled="ruc.length !== 11 || rucValidating"
+                :disabled="ruc.length !== taxDigits || rucValidating"
                 class="shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50"
                 :class="rucData
                   ? 'bg-green-100 text-green-700 hover:bg-green-200'
@@ -447,14 +488,27 @@ async function submit() {
               </button>
             </div>
             <p v-if="rucError" class="mt-1.5 text-xs text-red-500">{{ rucError }}</p>
-            <p v-else class="mt-1 text-xs text-slate-400">Solo empresas con RUC activo en SUNAT pueden registrarse</p>
+            <p v-else-if="rucData?.warning" class="mt-1.5 text-xs text-amber-600">{{ rucData.warning }}</p>
+            <p v-else class="mt-1 text-xs text-slate-400">{{ signupCopy.registerHint }}</p>
           </div>
 
           <!-- ── Campos del formulario (visibles tras validar RUC) ── -->
           <div v-if="rucData">
-            <!-- Razón social confirmada (solo lectura, visual) -->
-            <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5">
+            <!-- Razón social: confirmada por SUNAT (Perú, solo lectura) o escrita por el usuario (Ecuador) -->
+            <div v-if="signupCfg.taxIdLookup" class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5">
               <p class="text-sm font-semibold text-slate-800">{{ rucData.razon_social }}</p>
+            </div>
+            <div v-else class="mb-4">
+              <label class="mb-1.5 block text-sm font-medium text-slate-700">Razón social *</label>
+              <input
+                v-model="form.razonSocial"
+                type="text"
+                placeholder="Tal como figura en tu RUC"
+                class="w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-bendey-navy focus:ring-2 focus:ring-bendey-navy/10"
+                :class="fieldError.razonSocial ? 'border-red-400' : 'border-slate-300'"
+                data-testid="register-razon-social"
+              >
+              <p v-if="fieldError.razonSocial" class="mt-1 text-xs text-red-500">{{ fieldError.razonSocial }}</p>
             </div>
 
             <!-- Nombre comercial (editable, pre-llenado con razón social) -->
@@ -473,15 +527,19 @@ async function submit() {
               <p v-if="fieldError.nombreComercial" class="mt-1 text-xs text-red-500">{{ fieldError.nombreComercial }}</p>
             </div>
 
-            <!-- Dirección (editable, pre-llenada desde SUNAT) -->
+            <!-- Dirección: pre-llenada desde SUNAT en Perú; en Ecuador obligatoria (sale en el comprobante) -->
             <div class="mb-4">
-              <label class="mb-1.5 block text-sm font-medium text-slate-700">Dirección fiscal</label>
+              <label class="mb-1.5 block text-sm font-medium text-slate-700">
+                {{ signupCfg.taxIdLookup ? 'Dirección fiscal' : 'Dirección del establecimiento *' }}
+              </label>
               <input
                 v-model="form.address"
                 type="text"
                 placeholder="Dirección de tu empresa"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-bendey-navy focus:ring-2 focus:ring-bendey-navy/10"
+                class="w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-bendey-navy focus:ring-2 focus:ring-bendey-navy/10"
+                :class="fieldError.address ? 'border-red-400' : 'border-slate-300'"
               >
+              <p v-if="fieldError.address" class="mt-1 text-xs text-red-500">{{ fieldError.address }}</p>
             </div>
 
             <!-- Email -->
@@ -503,7 +561,7 @@ async function submit() {
               <input
                 v-model="form.phone"
                 type="tel"
-                placeholder="999 000 000"
+                :placeholder="signupCfg.phonePlaceholder"
                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-bendey-navy focus:ring-2 focus:ring-bendey-navy/10"
               >
             </div>

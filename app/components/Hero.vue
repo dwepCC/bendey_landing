@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { WHATSAPP_URL } from '../config/contact.js'
-const { lp } = useCountry()
+const { lp, cc, copy } = useCountry()
 
 defineProps({
   brand: { type: Object, required: true },
@@ -76,7 +76,7 @@ onUnmounted(() => {
       <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-10 xl:gap-14">
         <!-- Columna contenido -->
         <div class="space-y-6 lg:max-w-[540px]">
-          <!-- Sello de confianza: la homologación SUNAT ahora es visible (antes solo
+          <!-- Sello de confianza: la homologación (SUNAT) o autorización (SRI) es visible (antes solo
                estaba en los meta tags). -->
           <div class="flex flex-wrap items-center gap-2">
             <div
@@ -85,7 +85,7 @@ onUnmounted(() => {
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Homologado SUNAT
+              {{ copy.heroBadge }}
             </div>
             <div
               class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-semibold text-bendey-navy"
@@ -98,7 +98,7 @@ onUnmounted(() => {
           <div class="space-y-4">
             <!-- H1 con keyword (intención de búsqueda). La frase de marca pasa a subtítulo. -->
             <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-bendey-navy sm:text-[2.5rem] sm:leading-[1.1]">
-              Facturación Electrónica <span class="text-bendey-gold">SUNAT</span> y POS para tu negocio en Perú
+              Facturación Electrónica <span class="text-bendey-gold">{{ cc.authority }}</span> y POS para tu negocio en {{ cc.name }}
             </h1>
             <p class="text-xl font-extrabold text-bendey-navy sm:text-2xl">
               Con Bendey vende más. <span class="text-bendey-gold">Controla todo.</span>

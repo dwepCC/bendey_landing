@@ -1,8 +1,10 @@
 <script setup>
 import { relatedTo } from '~/config/seoRoutes.js'
 
+const { cc, copy } = useCountry()
+
 useSeo({
-  title: 'Punto de Venta (POS) para tu negocio en Perú | Bendey Cloud',
+  title: copy.value.seo.posTitle,
   description:
     'Registra ventas rápidamente desde cualquier dispositivo. POS integrado con inventario y facturación electrónica en un solo flujo. Prueba gratis.',
 })
@@ -36,6 +38,6 @@ useSoftwareApplicationSchema({
       'Descuentos y promociones',
       'Historial de ventas',
     ]"
-    :related="relatedTo('/punto-de-venta-pos')"
+    :related="relatedTo('/punto-de-venta-pos', cc)"
   />
 </template>

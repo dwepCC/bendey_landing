@@ -1,6 +1,8 @@
 <script setup>
 import { relatedTo } from '~/config/seoRoutes.js'
 
+const { cc } = useCountry()
+
 // Copy real, reutilizado de Modules.vue y Features.vue (no se inventa nada).
 useSeo({
   title: 'Facturación Electrónica Homologada SUNAT | Bendey Cloud',
@@ -37,6 +39,6 @@ useSoftwareApplicationSchema({
       'Resúmenes y bajas SUNAT',
       'Series por sucursal',
     ]"
-    :related="relatedTo('/facturacion-electronica-sunat')"
+    :related="relatedTo('/facturacion-electronica-sunat', cc)"
   />
 </template>

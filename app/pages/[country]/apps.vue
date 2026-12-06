@@ -4,7 +4,7 @@ import { buildDownloadRows, appVisual } from '~/composables/applicationDownloads
 import { brand, appsNavigation } from '~/config/brand.js'
 import Navbar from '~/components/Navbar.vue'
 import Footer from '~/components/Footer.vue'
-const { lp } = useCountry()
+const { lp, cc, copy } = useCountry()
 
 const { openRegister } = useRegister()
 
@@ -242,7 +242,7 @@ function appImage(app) {
     </section>
 
     <!-- Guías de uso de cada app -->
-    <section class="mx-auto max-w-5xl px-6 pb-16">
+    <section v-if="cc.pages.includes('/tutorial-bendey-erp')" class="mx-auto max-w-5xl px-6 pb-16">
       <h2 class="text-center text-2xl font-bold tracking-tight text-bendey-navy">¿Ya la instalaste? Aprende a usarla</h2>
       <div class="mt-6 grid gap-4 sm:grid-cols-2">
         <NuxtLink
@@ -251,7 +251,7 @@ function appImage(app) {
         >
           <p class="text-xs font-bold uppercase tracking-wide text-bendey-gold">Guía de uso</p>
           <p class="mt-1 text-lg font-bold text-bendey-navy">Cómo usar Bendey ERP</p>
-          <p class="mt-1 text-sm text-slate-500">Configura tu empresa, vende, emite comprobantes SUNAT, controla inventario y más.</p>
+          <p class="mt-1 text-sm text-slate-500">{{ copy.appsErpGuide }}</p>
           <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy group-hover:text-bendey-gold">Ver tutorial →</span>
         </NuxtLink>
         <NuxtLink

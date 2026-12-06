@@ -1,24 +1,28 @@
 <script setup>
-const steps = [
+import { computed } from 'vue'
+
+const { copy } = useCountry()
+
+const steps = computed(() => [
   {
     number: '01',
     icon: 'clipboard',
     title: 'Regístrate con tu RUC',
-    description: 'Ingresa el RUC de tu empresa. Lo validamos en SUNAT automáticamente y traemos tu razón social. En minutos tienes tu cuenta activa.',
+    description: copy.value.stepRegister,
   },
   {
     number: '02',
     icon: 'sliders',
     title: 'Configura tu empresa',
-    description: 'Agrega tus series de comprobantes, sucursales, usuarios y métodos de pago. Todo desde un panel claro y ordenado.',
+    description: copy.value.stepConfigure,
   },
   {
     number: '03',
     icon: 'receiptCheck',
     title: 'Emite y vende desde el primer día',
-    description: 'Emite boletas y facturas electrónicas válidas ante SUNAT, registra tus ventas en el POS y controla tu inventario en tiempo real.',
+    description: copy.value.stepIssue,
   },
-]
+])
 </script>
 
 <template>

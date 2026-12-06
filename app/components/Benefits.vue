@@ -1,11 +1,10 @@
 <script setup>
-const benefits = [
-  {
-    icon: 'invoice',
-    badge: 'SUNAT al día',
-    title: 'Cumple sin complicarte',
-    description: 'Emite boletas, facturas y notas electrónicas homologadas. Los resúmenes diarios y bajas se envían automáticamente. Sin multas, sin papel.',
-  },
+import { computed } from 'vue'
+
+const { copy } = useCountry()
+
+const benefits = computed(() => [
+  { icon: 'invoice', title: 'Cumple sin complicarte', ...copy.value.billingBenefit },
   {
     icon: 'chart',
     badge: 'Visibilidad total',
@@ -24,7 +23,7 @@ const benefits = [
     title: 'Diseñado para gastronomía',
     description: 'Bendey Resto integra mesas, cocina y caja en un solo flujo. Atiende más rápido, reduce errores y factura desde la misma pantalla.',
   },
-]
+])
 </script>
 
 <template>

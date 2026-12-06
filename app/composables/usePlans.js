@@ -1,4 +1,4 @@
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { apiFetch } from './useApi.js'
 
 /** Plan asignado cuando el usuario se registra sin elegir uno en la landing. */
@@ -17,16 +17,23 @@ export function usePlans() {
 
   const defaultSignupPlan = computed(() => resolveDefaultSignupPlan(plans.value))
 
-  onMounted(async () => {
+  // Planes del país de la página (Ecuador en dólares); en la portada general y en Perú, los de Perú.
+  const { cc } = useCountry()
+  async function load() {
+    loading.value = true
+    error.value = null
     try {
-      const res = await apiFetch('/api/public/plans')
+      const res = await apiFetch(`/api/public/plans?country=${cc.value.iso}`)
       plans.value = res.data || []
     } catch (e) {
+      plans.value = []
       error.value = e.message
     } finally {
       loading.value = false
     }
-  })
+  }
+  onMounted(load)
+  watch(() => cc.value.iso, load)
 
   return { plans, loading, error, defaultSignupPlan }
 }
