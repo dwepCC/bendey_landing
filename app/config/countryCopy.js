@@ -31,6 +31,8 @@ export const COUNTRY_COPY = {
     stepIssue:
       'Emite boletas y facturas electrónicas válidas ante SUNAT, registra tus ventas en el POS y controla tu inventario en tiempo real.',
     pricingDocs: 'Facturación electrónica (boletas y facturas)',
+    pricingIntro:
+      'Empieza con una prueba gratis de 1 mes. Sin contratos rígidos: activa solo las herramientas que necesitas, cancela cuando quieras y escala cuando tu negocio crezca.',
     appsErpGuide: 'Configura tu empresa, vende, emite comprobantes SUNAT, controla inventario y más.',
     registerHint: 'Solo empresas con RUC activo en SUNAT pueden registrarse',
     seo: {
@@ -73,6 +75,8 @@ export const COUNTRY_COPY = {
     stepIssue:
       'Emite facturas electrónicas autorizadas por el SRI, registra tus ventas en el POS y controla tu inventario en tiempo real.',
     pricingDocs: 'Facturación electrónica (facturas, notas y retenciones)',
+    pricingIntro:
+      'Prueba gratis 3 meses. Después compras una bolsa de comprobantes que vale un año; si se te acaba antes, compras otra y se te suman los que te quedaban.',
     appsErpGuide: 'Configura tu empresa, vende, emite comprobantes del SRI, controla inventario y más.',
     registerHint: 'RUC de 13 dígitos registrado en el SRI',
     seo: {

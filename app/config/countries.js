@@ -13,6 +13,8 @@ export const COUNTRIES = {
     locale: 'es-PE',
     ogLocale: 'es_PE',
     currency: 'PEN',
+    // Lo que se agrega al precio de un plan de pago (Ecuador cobra los planes + IVA).
+    priceNote: '',
     authority: 'SUNAT',
     taxId: 'RUC',
     taxIdDigits: 11,
@@ -35,6 +37,7 @@ export const COUNTRIES = {
     locale: 'es-EC',
     ogLocale: 'es_EC',
     currency: 'USD',
+    priceNote: '+ IVA',
     authority: 'SRI',
     taxId: 'RUC',
     taxIdDigits: 13,

@@ -22,8 +22,7 @@ useSeo({
           Planes y Precios
         </h1>
         <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
-          Empieza con una prueba gratis de 1 mes. Sin contratos rígidos: activa solo las
-          herramientas que necesitas, cancela cuando quieras y escala cuando tu negocio crezca.
+          {{ copy.pricingIntro }}
         </p>
       </section>
 

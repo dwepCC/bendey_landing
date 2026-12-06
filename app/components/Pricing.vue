@@ -45,7 +45,40 @@ function discountPercentFor(plan, cycle) {
   }
 }
 
+// Plan en bolsa (Ecuador): el precio es el de toda la bolsa de comprobantes, que vale un año. No tiene
+// ciclos ni descuentos; si se acaba antes, se compra otra (ver SaasPlan.QuotaMode en el backend).
+function isBolsaPlan(plan) {
+  return plan.quota_mode === 'bolsa'
+}
+
+// Si todos los planes son bolsas o gratis, el selector de ciclo no cambia nada: no se muestra.
+const allFixed = computed(() =>
+  sortedPlans.value.length > 0 && sortedPlans.value.every((p) => isBolsaPlan(p) || p.price === 0),
+)
+
+function trialLabel(days) {
+  if (days > 0 && days % 30 === 0) {
+    const meses = days / 30
+    return meses === 1 ? 'mes' : `${meses} meses`
+  }
+  return days > 0 ? `${days} días` : 'mes'
+}
+
+function priceUnit(plan) {
+  if (isBolsaPlan(plan)) return 'año'
+  if (plan.price === 0 && plan.trial_days > 0) return trialLabel(plan.trial_days)
+  return cycleUnitLabel(billingMode.value)
+}
+
+function docsLabel(plan) {
+  const n = plan.monthly_documents_limit.toLocaleString(cc.value.locale)
+  if (isBolsaPlan(plan)) return `${n} comprobantes electrónicos · vencen al año`
+  if (plan.price === 0 && plan.trial_days > 0) return `${n} comprobantes electrónicos de prueba`
+  return `Hasta ${n} docs electrónicos / mes`
+}
+
 function displayPrice(plan) {
+  if (isBolsaPlan(plan)) return plan.price
   if (billingMode.value === 'monthly') return plan.price
   // Misma fórmula para los 3 ciclos con descuento — antes el anual tenía un "precio de lista"
   // (annual_price) aparte del %, y podían quedar desincronizados: se veía "Ahorra 20%" junto a un
@@ -56,7 +89,7 @@ function displayPrice(plan) {
 }
 
 function savingsLabel(plan) {
-  if (billingMode.value === 'monthly') return null
+  if (billingMode.value === 'monthly' || isBolsaPlan(plan)) return null
   const discount = discountPercentFor(plan, billingMode.value)
   if (discount > 0) return `Ahorra ${discount}%`
   return null
@@ -125,7 +158,7 @@ function isFeatured(plan) {
       </div>
 
       <!-- Toggle de ciclo: mensual / trimestral / semestral / anual -->
-      <div class="mb-10 flex justify-center">
+      <div v-if="!allFixed" class="mb-10 flex justify-center">
         <div class="inline-flex flex-wrap items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
           <button
             v-for="cycle in BILLING_CYCLES"
@@ -193,7 +226,7 @@ function isFeatured(plan) {
                         {{ formatPrice(displayPrice(plan)) }}
                       </span>
                       <span class="mb-1 text-sm text-slate-400">
-                        / {{ cycleUnitLabel(billingMode) }}
+                        / {{ priceUnit(plan) }}<span v-if="cc.priceNote && plan.price > 0" class="ml-1">{{ cc.priceNote }}</span>
                       </span>
                     </div>
                     <!-- Ahorro -->
@@ -203,7 +236,7 @@ function isFeatured(plan) {
                       </span>
                     </div>
                     <!-- Precio equivalente mensual cuando el ciclo elegido no es el mensual -->
-                    <p v-if="billingMode !== 'monthly' && plan.price > 0" class="mt-1 text-xs text-slate-400">
+                    <p v-if="billingMode !== 'monthly' && plan.price > 0 && !isBolsaPlan(plan)" class="mt-1 text-xs text-slate-400">
                       Equivale a {{ formatPrice(displayPrice(plan) / cycleMonths(billingMode)) }} / mes
                     </p>
                   </div>
@@ -216,7 +249,7 @@ function isFeatured(plan) {
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                       </svg>
                       <span v-if="plan.is_unlimited_documents">Documentos electrónicos ilimitados</span>
-                      <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString(cc.locale) }} docs electrónicos / mes</span>
+                      <span v-else>{{ docsLabel(plan) }}</span>
                     </li>
                     <!-- Sucursales -->
                     <li v-if="plan.max_branches > 0 || plan.max_branches === 0" class="flex items-start gap-2.5 text-sm text-slate-700">
@@ -336,7 +369,7 @@ function isFeatured(plan) {
                 <div class="mb-5">
                   <div class="flex items-end gap-1">
                     <span class="text-4xl font-extrabold text-slate-900">{{ formatPrice(displayPrice(plan)) }}</span>
-                    <span class="mb-1 text-sm text-slate-400">/ {{ cycleUnitLabel(billingMode) }}</span>
+                    <span class="mb-1 text-sm text-slate-400">/ {{ priceUnit(plan) }}<span v-if="cc.priceNote && plan.price > 0" class="ml-1">{{ cc.priceNote }}</span></span>
                   </div>
                   <span v-if="savingsLabel(plan)" class="mt-1 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                     {{ savingsLabel(plan) }}
@@ -349,7 +382,7 @@ function isFeatured(plan) {
                       <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
                     <span v-if="plan.is_unlimited_documents">Documentos electrónicos ilimitados</span>
-                    <span v-else>Hasta {{ plan.monthly_documents_limit.toLocaleString(cc.locale) }} docs electrónicos / mes</span>
+                    <span v-else>{{ docsLabel(plan) }}</span>
                   </li>
                   <li v-if="plan.max_branches === 0 || plan.max_branches > 0" class="flex items-start gap-2 text-sm text-slate-700">
                     <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">

@@ -77,7 +77,8 @@ function formatPlanPrice(plan) {
     minimumFractionDigits: 0,
     maximumFractionDigits: c.currency === 'PEN' ? 0 : 2,
   }).format(Number(plan.price))
-  return `${price}/mes`
+  // Bolsa (Ecuador): el precio es el de la bolsa de comprobantes del año.
+  return plan.quota_mode === 'bolsa' ? `${price}/año` : `${price}/mes`
 }
 
 function initSelectedPlan() {
