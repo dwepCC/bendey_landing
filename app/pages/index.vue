@@ -54,6 +54,9 @@ const countries = [
 <template>
   <div id="inicio" class="relative overflow-hidden">
     <Navbar :brand="brand" :navigation="navigation" @register="openRegister" />
+    <ClientOnly>
+      <CountrySuggestion />
+    </ClientOnly>
 
     <main class="flex flex-col pt-20">
       <!-- Cabecera -->

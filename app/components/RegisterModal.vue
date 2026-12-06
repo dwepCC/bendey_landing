@@ -8,6 +8,8 @@ import { ENABLED_COUNTRIES, COUNTRY_LIST } from '../config/countries.js'
 import { COUNTRY_COPY } from '../config/countryCopy.js'
 import { resolveDefaultSignupPlan } from '../composables/usePlans.js'
 const { lp, country: pageCountry, cc } = useCountry()
+// En la portada general se marca el país detectado (no se elige solo: la persona confirma).
+const { detected, detect } = useDetectedCountry()
 
 // País de la empresa: fijo dentro de /pe/ o /ec/; en la portada general se elige primero. «Otro país»
 // (sin paquete de país en el backend) se atiende por WhatsApp.
@@ -114,6 +116,7 @@ const apiError = ref('')
 const success = ref(null)
 
 watch(() => props.open, (val) => {
+  if (val && !pageCountry.value) detect()
   if (val) resetAll()
 })
 
@@ -348,6 +351,7 @@ async function submit() {
             >
               <p class="text-sm font-semibold text-slate-900">{{ c.flag }} {{ c.name }}</p>
               <p class="mt-0.5 text-xs text-slate-500">{{ c.hint }}</p>
+              <p v-if="detected.code && detected.code === c.iso.toLowerCase()" class="mt-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-600">Sugerido para ti</p>
             </button>
           </div>
         </div>

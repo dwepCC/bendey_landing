@@ -12,7 +12,7 @@ const emit = defineEmits(['register'])
 const route = useRoute()
 const router = useRouter()
 const nuxtApp = useNuxtApp()
-const { lp } = useCountry()
+const { lp, country } = useCountry()
 const mobileOpen = ref(false)
 const scrolled = ref(false)
 
@@ -121,6 +121,17 @@ const headerClass = computed(() => {
             </a>
           </template>
         </div>
+        <!-- País del sitio: lleva a la portada general para cambiarlo -->
+        <NuxtLink
+          v-if="country"
+          to="/#paises"
+          class="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition"
+          :class="dark ? 'border-white/20 text-slate-200 hover:border-bendey-gold' : 'border-slate-200 text-bendey-navy hover:border-bendey-gold'"
+          title="Cambiar de país"
+          data-testid="navbar-country"
+        >
+          {{ country.flag }} {{ country.name }}
+        </NuxtLink>
         <button
           type="button"
           class="inline-flex items-center gap-2 rounded-full bg-bendey-gold px-5 py-2.5 text-sm font-semibold text-bendey-navy shadow-sm transition hover:bg-bendey-gold-dark"
@@ -185,6 +196,15 @@ const headerClass = computed(() => {
               {{ item.label }}
             </a>
           </template>
+          <NuxtLink
+            v-if="country"
+            to="/#paises"
+            class="rounded-lg px-3 py-2 transition"
+            :class="dark ? 'text-slate-200 hover:bg-white/10' : 'text-slate-700 hover:bg-bendey-gold/10 hover:text-bendey-navy-mid'"
+            @click="handleNavigate"
+          >
+            {{ country.flag }} {{ country.name }} · cambiar de país
+          </NuxtLink>
           <button
             type="button"
             class="mt-2 w-full rounded-lg bg-bendey-gold px-4 py-2.5 font-semibold text-bendey-navy hover:bg-bendey-gold-dark"
