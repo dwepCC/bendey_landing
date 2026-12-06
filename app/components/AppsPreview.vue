@@ -1,6 +1,7 @@
 <script setup>
 import { useApplications } from '../composables/useApplications.js'
 import { appVisual, downloadChannelLabels } from '../composables/applicationDownloads.js'
+const { lp } = useCountry()
 
 defineEmits(['register'])
 
@@ -37,7 +38,7 @@ function appImage(app) {
           </p>
         </div>
         <NuxtLink
-          to="/apps"
+          :to="lp('/apps')"
           class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-bendey-gold px-6 py-3 text-sm font-bold text-bendey-navy shadow-md transition hover:bg-bendey-gold-dark"
         >
           Ver todas las apps
@@ -52,7 +53,7 @@ function appImage(app) {
         <NuxtLink
           v-for="app in visibleApplications.slice(0, 3)"
           :key="app.code || app.name"
-          to="/apps"
+          :to="lp('/apps')"
           class="group flex flex-col overflow-hidden rounded-2xl border border-bendey-gray-border bg-white shadow-sm transition hover:border-bendey-gold hover:shadow-lg"
         >
           <div class="relative aspect-[16/10] bg-bendey-gray overflow-hidden">

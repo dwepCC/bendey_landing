@@ -2,6 +2,7 @@
 import { brand, homeNavigation } from '~/config/brand.js'
 import { PHONE_DISPLAY, WHATSAPP_URL, TEL_URL } from '~/config/contact.js'
 import { solutionRoutes } from '~/config/seoRoutes.js'
+const { lp } = useCountry()
 
 const { openRegister } = useRegister()
 
@@ -70,7 +71,7 @@ useSeo({
             <NuxtLink
               v-for="r in solutionRoutes.filter((s) => s.to !== '/contacto')"
               :key="r.to"
-              :to="r.to"
+              :to="lp(r.to)"
               class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-bendey-navy transition hover:border-slate-300 hover:shadow-sm"
             >
               {{ r.label }}

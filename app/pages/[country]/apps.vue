@@ -1,9 +1,10 @@
 <script setup>
-import { useApplications } from '../composables/useApplications.js'
-import { buildDownloadRows, appVisual } from '../composables/applicationDownloads.js'
-import { brand, appsNavigation } from '../config/brand.js'
-import Navbar from '../components/Navbar.vue'
-import Footer from '../components/Footer.vue'
+import { useApplications } from '~/composables/useApplications.js'
+import { buildDownloadRows, appVisual } from '~/composables/applicationDownloads.js'
+import { brand, appsNavigation } from '~/config/brand.js'
+import Navbar from '~/components/Navbar.vue'
+import Footer from '~/components/Footer.vue'
+const { lp } = useCountry()
 
 const { openRegister } = useRegister()
 
@@ -231,7 +232,7 @@ function appImage(app) {
             Comenzar gratis
           </button>
           <NuxtLink
-            to="/"
+            :to="lp('/')"
             class="rounded-xl border border-white/20 bg-white/10 px-8 py-3.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/15"
           >
             Conocer Bendey Cloud
@@ -245,7 +246,7 @@ function appImage(app) {
       <h2 class="text-center text-2xl font-bold tracking-tight text-bendey-navy">¿Ya la instalaste? Aprende a usarla</h2>
       <div class="mt-6 grid gap-4 sm:grid-cols-2">
         <NuxtLink
-          to="/tutorial-bendey-erp"
+          :to="lp('/tutorial-bendey-erp')"
           class="group rounded-2xl bg-white p-6 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
         >
           <p class="text-xs font-bold uppercase tracking-wide text-bendey-gold">Guía de uso</p>
@@ -254,7 +255,7 @@ function appImage(app) {
           <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy group-hover:text-bendey-gold">Ver tutorial →</span>
         </NuxtLink>
         <NuxtLink
-          to="/tutorial-bendey-resto"
+          :to="lp('/tutorial-bendey-resto')"
           class="group rounded-2xl bg-white p-6 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
         >
           <p class="text-xs font-bold uppercase tracking-wide text-bendey-gold">Guía de uso</p>

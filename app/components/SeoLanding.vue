@@ -5,6 +5,7 @@
 // H1, intro, bloques y bullets, más el enlazado interno a las páginas hermanas.
 import { brand, homeNavigation } from '~/config/brand.js'
 import { WHATSAPP_URL } from '~/config/contact.js'
+const { lp } = useCountry()
 
 defineProps({
   eyebrow: { type: String, default: '' },
@@ -89,7 +90,7 @@ const { openRegister } = useRegister()
           <NuxtLink
             v-for="r in related"
             :key="r.to"
-            :to="r.to"
+            :to="lp(r.to)"
             class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-bendey-navy transition hover:border-slate-300 hover:shadow-sm"
           >
             {{ r.label }}

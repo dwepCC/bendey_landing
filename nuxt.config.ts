@@ -1,4 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
+import { COUNTRY_PAGES, ENABLED_COUNTRIES } from './app/config/countries.js'
+
+// Páginas que antes vivían en la raíz y ahora son de Perú (/precios → /pe/precios/).
+const MOVED_TO_PE = COUNTRY_PAGES.filter((p) => p !== '/')
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -43,13 +47,22 @@ export default defineNuxtConfig({
     },
   },
 
-  // Redirects heredados del router de la SPA (301 en estático).
+  // Redirects (en estático, página con refresh inmediato a la nueva URL). Las páginas de Perú se mudaron a
+  // /pe/ el 6-dic-2026 al abrir bendey.cloud/ como portada general: las URLs viejas ya indexadas llevan a
+  // su versión /pe/. public/_redirects repite estas reglas como 301 para hostings que lo leen.
   routeRules: {
-    '/descargas': { redirect: '/apps/' },
+    '/descargas': { redirect: '/pe/apps/' },
     '/terminos-y-condiciones': { redirect: '/terminos/' },
+    ...Object.fromEntries(
+      MOVED_TO_PE.map((p) => [p, { redirect: { to: `/pe${p}/`, statusCode: 301 } }]),
+    ),
   },
 
   nitro: {
+    // Los países se generan explícitamente (también los que no tengan enlace desde la portada).
+    prerender: {
+      routes: ['/', ...ENABLED_COUNTRIES.map((c) => `/${c.code}/`), ...MOVED_TO_PE],
+    },
     // Proxy de desarrollo: replica el proxy de Vite hacia el backend Go local,
     // así el chat, los planes y el registro funcionan sin CORS en dev.
     devProxy: {
@@ -61,7 +74,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { lang: 'es-PE' },
+      htmlAttrs: { lang: 'es' },
       link: [
         { rel: 'icon', type: 'image/png', href: '/bendey.png' },
         { rel: 'apple-touch-icon', href: '/bendey.png' },

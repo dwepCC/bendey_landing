@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { WHATSAPP_URL } from '../config/contact.js'
+const { lp } = useCountry()
 
 defineProps({
   brand: { type: Object, required: true },
@@ -137,7 +138,7 @@ onUnmounted(() => {
               <span class="text-[11px] text-white/70">1 mes completo</span>
             </button>
             <NuxtLink
-              to="/precios"
+              :to="lp('/precios')"
               class="inline-flex flex-1 flex-col items-center justify-center rounded-xl border-2 border-bendey-navy/15 bg-white px-5 py-3.5 transition hover:border-bendey-navy/30 hover:shadow-sm sm:max-w-[220px]"
             >
               <span class="text-sm font-bold uppercase tracking-wide text-bendey-navy">Ver planes</span>
@@ -148,7 +149,7 @@ onUnmounted(() => {
           <!-- Acciones secundarias -->
           <div class="flex flex-wrap items-center gap-3">
             <NuxtLink
-              to="/apps"
+              :to="lp('/apps')"
               class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-bendey-navy transition hover:border-slate-300 hover:shadow-sm"
             >
               Descargar apps

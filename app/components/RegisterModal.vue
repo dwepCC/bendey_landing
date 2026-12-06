@@ -3,6 +3,14 @@ import { ref, computed, watch } from 'vue'
 import { apiFetch } from '../composables/useApi.js'
 import { getStoredReferral, normalizeReferralCode } from '../composables/useReferral.js'
 import { trackConversion } from '../config/analytics.js'
+import { WHATSAPP_URL } from '../config/contact.js'
+const { lp, country: pageCountry } = useCountry()
+
+// País de la empresa: fijo dentro de /pe/ o /ec/; en la portada general se elige primero. Mientras solo
+// Perú tenga sitio, Ecuador y «otro país» se atienden por WhatsApp.
+const chosenCountry = ref('')
+const signupCountry = computed(() => pageCountry.value?.iso || chosenCountry.value)
+const selfServiceCountries = ['PE']
 
 const props = defineProps({
   plan: { type: Object, default: null },
@@ -69,6 +77,7 @@ watch(() => props.open, (val) => {
 })
 
 function resetAll() {
+  chosenCountry.value = ''
   initSelectedPlan()
   ruc.value = ''
   rucError.value = ''
@@ -148,8 +157,8 @@ async function submit() {
         password: form.value.password,
         plan_id: effectivePlan.value?.id || 0,
         referral_code: refCode,
-        // Obligatorio en el backend (D1). La landing solo registra empresas peruanas: valida el RUC con SUNAT.
-        country: 'PE',
+        // Obligatorio en el backend (D1): el del sitio del país o el elegido en la portada general.
+        country: signupCountry.value,
       }),
     })
     success.value = res
@@ -243,7 +252,7 @@ async function submit() {
               <span class="mt-1 block text-xs text-slate-500">Anótalo ahora: no volveremos a mostrarlo. Puedes cambiarlo desde la app.</span>
             </p>
             <NuxtLink
-              to="/apps"
+              :to="lp('/apps')"
               class="inline-flex w-full items-center justify-center rounded-xl bg-bendey-navy px-6 py-3.5 text-base font-bold text-white transition hover:bg-bendey-navy-mid active:scale-95"
             >
               Descargar Bendey Resto
@@ -278,8 +287,49 @@ async function submit() {
           </div>
         </div>
 
+        <!-- ── País (solo en la portada general; en /pe/ o /ec/ ya viene dado) ── -->
+        <div v-else-if="!signupCountry" class="px-6 py-6" data-testid="register-country">
+          <p class="mb-3 text-sm font-semibold text-slate-700">¿Dónde está tu empresa?</p>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <button
+              v-for="c in [{ iso: 'PE', flag: '🇵🇪', name: 'Perú', hint: 'Facturación SUNAT' }, { iso: 'EC', flag: '🇪🇨', name: 'Ecuador', hint: 'Facturación SRI' }, { iso: 'OTRO', flag: '🌎', name: 'Otro país', hint: 'Control interno' }]"
+              :key="c.iso"
+              type="button"
+              class="rounded-xl border-2 border-slate-200 bg-white px-3.5 py-3 text-left transition hover:border-bendey-gold/40 hover:bg-slate-50"
+              @click="chosenCountry = c.iso"
+            >
+              <p class="text-sm font-semibold text-slate-900">{{ c.flag }} {{ c.name }}</p>
+              <p class="mt-0.5 text-xs text-slate-500">{{ c.hint }}</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- País sin registro en línea todavía: lo atiende un asesor -->
+        <div v-else-if="!selfServiceCountries.includes(signupCountry)" class="px-6 py-6 text-center" data-testid="register-assisted">
+          <p class="text-sm text-slate-600">
+            <template v-if="signupCountry === 'EC'">El registro en línea para Ecuador se abre en breve.</template>
+            <template v-else>Fuera de Perú y Ecuador puedes usar Bendey para ventas, inventario y caja, sin facturación electrónica.</template>
+            Escríbenos y te activamos la cuenta.
+          </p>
+          <a
+            :href="WHATSAPP_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+          >
+            Escribir por WhatsApp
+          </a>
+          <button v-if="!pageCountry" type="button" class="mt-3 text-xs font-semibold text-bendey-navy underline" @click="chosenCountry = ''">
+            Elegir otro país
+          </button>
+        </div>
+
         <!-- ── Formulario ── -->
         <form v-else class="px-6 py-5 space-y-5" @submit.prevent="submit">
+          <p v-if="!pageCountry" class="text-xs text-slate-500">
+            Empresa en 🇵🇪 Perú ·
+            <button type="button" class="font-semibold text-bendey-navy underline" @click="chosenCountry = ''">cambiar</button>
+          </p>
 
           <!-- Error API -->
           <div v-if="apiError" class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -314,7 +364,7 @@ async function submit() {
 
           <p v-if="form.rubro === 'gastronomico'" class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
             Tu restaurante se maneja desde la app <strong>Bendey Resto</strong> (Windows y Android). Créalo aquí y después
-            <NuxtLink to="/apps" class="font-semibold text-bendey-navy underline">descarga la app</NuxtLink>.
+            <NuxtLink :to="lp('/apps')" class="font-semibold text-bendey-navy underline">descarga la app</NuxtLink>.
           </p>
 
           <!-- Selector de plan -->

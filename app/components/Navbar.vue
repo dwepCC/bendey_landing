@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
@@ -11,6 +11,8 @@ const emit = defineEmits(['register'])
 
 const route = useRoute()
 const router = useRouter()
+const nuxtApp = useNuxtApp()
+const { lp } = useCountry()
 const mobileOpen = ref(false)
 const scrolled = ref(false)
 
@@ -27,9 +29,13 @@ function scrollToId(id, attempts = 12) {
 
 async function goToSection(id) {
   mobileOpen.value = false
-  if (route.path !== '/') {
-    await router.push('/')
-    await nextTick()
+  const home = lp('/')
+  if (route.path !== home) {
+    // El router sube al inicio cuando termina de montar la página nueva; recién después se baja a la sección.
+    await new Promise((resolve) => {
+      nuxtApp.hooks.hookOnce('page:finish', () => setTimeout(resolve, 150))
+      router.push(home)
+    })
   }
   scrollToId(id)
 }
@@ -48,7 +54,7 @@ function handleNavigate() {
 function isActive(item) {
   // El hosting sirve /precios/ (con barra); se compara sin la barra final.
   const strip = (p) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
-  if (item.to) return strip(route.path) === strip(item.to)
+  if (item.to) return strip(route.path) === strip(lp(item.to))
   return false
 }
 
@@ -70,7 +76,7 @@ const headerClass = computed(() => {
     :class="headerClass"
   >
     <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-      <NuxtLink to="/" class="flex items-center gap-3" @click="handleNavigate">
+      <NuxtLink :to="lp('/')" class="flex items-center gap-3" @click="handleNavigate">
         <img
           v-if="brand.logoSrc"
           :src="brand.logoSrc"
@@ -90,7 +96,7 @@ const headerClass = computed(() => {
           <template v-for="item in navigation" :key="item.label">
             <NuxtLink
               v-if="item.to"
-              :to="item.to"
+              :to="lp(item.to)"
               class="transition-colors hover:text-bendey-gold"
               :class="isActive(item) ? 'text-bendey-gold font-semibold' : (dark ? '' : 'hover:text-bendey-navy-mid')"
             >
@@ -153,7 +159,7 @@ const headerClass = computed(() => {
           <template v-for="item in navigation" :key="item.label">
             <NuxtLink
               v-if="item.to"
-              :to="item.to"
+              :to="lp(item.to)"
               class="rounded-lg px-3 py-2 transition"
               :class="dark ? 'text-slate-200 hover:bg-white/10' : 'text-slate-700 hover:bg-bendey-gold/10 hover:text-bendey-navy-mid'"
               @click="handleNavigate"

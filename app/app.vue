@@ -1,4 +1,5 @@
 <script setup>
+import { ENABLED_COUNTRIES } from '~/config/countries.js'
 // Schema.org global: Organization + WebSite. Se mantiene desde el index.html de la
 // SPA, ahora en un solo lugar para todo el sitio. Las páginas de producto añaden
 // su propio SoftwareApplication que referencia #organization.
@@ -23,7 +24,7 @@ useHead({
               contactType: 'customer support',
               telephone: '+51931459096',
               availableLanguage: ['es'],
-              areaServed: 'PE',
+              areaServed: ENABLED_COUNTRIES.map((c) => c.iso),
             },
           },
           {
@@ -31,9 +32,9 @@ useHead({
             '@id': 'https://bendey.cloud/#website',
             url: 'https://bendey.cloud',
             name: 'Bendey Cloud',
-            description: 'Facturación electrónica SUNAT y ERP en la nube para empresas peruanas.',
+            description: 'Ventas, inventario y facturación electrónica en la nube para tu negocio.',
             publisher: { '@id': 'https://bendey.cloud/#organization' },
-            inLanguage: 'es-PE',
+            inLanguage: 'es',
           },
         ],
       }),

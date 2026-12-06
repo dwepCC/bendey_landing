@@ -1,4 +1,25 @@
 # Netlify — Nuxt SSG.
+# Páginas de Perú mudadas a /pe/ (6-dic-2026): 301 forzado (!) aunque exista la página de refresh.
+/precios/    /pe/precios/   301!
+/precios     /pe/precios/   301!
+/contacto/    /pe/contacto/   301!
+/contacto     /pe/contacto/   301!
+/apps/    /pe/apps/   301!
+/apps     /pe/apps/   301!
+/facturacion-electronica-sunat/    /pe/facturacion-electronica-sunat/   301!
+/facturacion-electronica-sunat     /pe/facturacion-electronica-sunat/   301!
+/inventario/    /pe/inventario/   301!
+/inventario     /pe/inventario/   301!
+/punto-de-venta-pos/    /pe/punto-de-venta-pos/   301!
+/punto-de-venta-pos     /pe/punto-de-venta-pos/   301!
+/restaurantes/    /pe/restaurantes/   301!
+/restaurantes     /pe/restaurantes/   301!
+/tutorial-bendey-erp/    /pe/tutorial-bendey-erp/   301!
+/tutorial-bendey-erp     /pe/tutorial-bendey-erp/   301!
+/tutorial-bendey-resto/    /pe/tutorial-bendey-resto/   301!
+/tutorial-bendey-resto     /pe/tutorial-bendey-resto/   301!
+/descargas/  /pe/apps/  301!
+/descargas   /pe/apps/  301!
 # Las rutas prerenderizadas se sirven como archivos estáticos directamente.
 # Solo las no prerenderizadas (p. ej. /r/CODIGO de referido) caen al shell 200.html,
 # que hidrata en el cliente y resuelve la ruta.

@@ -1,5 +1,6 @@
 <script setup>
 import { WHATSAPP_URL } from '../config/contact.js'
+const { lp } = useCountry()
 
 const emit = defineEmits(['register'])
 </script>
@@ -19,7 +20,7 @@ const emit = defineEmits(['register'])
           implementación guiada y soporte cercano.
         </p>
         <NuxtLink
-          to="/apps"
+          :to="lp('/apps')"
           class="inline-flex items-center gap-1 text-sm font-semibold text-bendey-navy-mid underline-offset-4 hover:text-bendey-gold-dark hover:underline"
         >
           O descarga nuestras apps y prueba primero

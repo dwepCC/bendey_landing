@@ -1,5 +1,6 @@
 <script setup>
 import { useApplications } from '../composables/useApplications.js'
+const { lp } = useCountry()
 
 defineEmits(['register'])
 
@@ -27,7 +28,7 @@ const { visibleApplications, loading } = useApplications()
       </div>
       <div class="flex flex-col gap-3 sm:flex-row">
         <NuxtLink
-          to="/apps"
+          :to="lp('/apps')"
           class="inline-flex items-center justify-center gap-2 rounded-xl bg-bendey-gold px-8 py-3.5 text-sm font-bold text-bendey-navy shadow-lg transition hover:bg-bendey-gold-dark"
         >
           Ir a descargas

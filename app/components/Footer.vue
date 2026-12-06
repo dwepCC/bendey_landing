@@ -1,8 +1,8 @@
 <script setup>
-import { nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { PHONE_DISPLAY, TEL_URL, WHATSAPP_URL } from '../config/contact.js'
 import { solutionRoutes, tutorialRoutes } from '../config/seoRoutes.js'
+import { ENABLED_COUNTRIES, DEFAULT_COUNTRY } from '../config/countries.js'
 
 defineProps({
   brand: { type: Object, required: true },
@@ -10,6 +10,8 @@ defineProps({
 
 const route = useRoute()
 const router = useRouter()
+const nuxtApp = useNuxtApp()
+const { lp, country } = useCountry()
 
 // Scroll suave a una sección de la home sin poner el # en la URL (igual que el Navbar).
 function scrollToId(id, attempts = 12) {
@@ -18,9 +20,15 @@ function scrollToId(id, attempts = 12) {
   else if (attempts > 0) requestAnimationFrame(() => scrollToId(id, attempts - 1))
 }
 async function goToSection(id) {
-  if (route.path !== '/') {
-    await router.push('/')
-    await nextTick()
+  // Módulos y Características están en la portada de cada país; desde la general se va a la del país
+  // por defecto.
+  const home = country.value ? lp('/') : `/${DEFAULT_COUNTRY}/`
+  if (route.path !== home) {
+    // El router sube al inicio cuando termina de montar la página nueva; recién después se baja a la sección.
+    await new Promise((resolve) => {
+      nuxtApp.hooks.hookOnce('page:finish', () => setTimeout(resolve, 150))
+      router.push(home)
+    })
   }
   scrollToId(id)
 }
@@ -45,12 +53,28 @@ async function goToSection(id) {
           />
           <div class="flex flex-col">
             <span class="text-xl font-bold text-white">{{ brand.name }} <span class="text-base font-semibold text-bendey-gold">{{ brand.subname }}</span></span>
-            <p class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
+            <p v-if="country?.code === 'pe'" class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
               Gestiona, factura y crece desde un solo lugar. Bendey Cloud integra
               facturación electrónica SUNAT, punto de venta, inventario, compras,
               caja y restaurantes en una plataforma en la nube diseñada para empresas
               peruanas que buscan orden, control y crecimiento sin complicaciones.
             </p>
+            <p v-else class="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
+              Gestiona, factura y crece desde un solo lugar. Bendey Cloud integra
+              punto de venta, inventario, compras, caja y restaurantes en una plataforma
+              en la nube, con facturación electrónica en Perú y Ecuador.
+            </p>
+            <div class="mt-3 flex flex-wrap gap-3 text-xs">
+              <NuxtLink
+                v-for="c in ENABLED_COUNTRIES"
+                :key="c.code"
+                :to="`/${c.code}/`"
+                class="text-slate-300 transition hover:text-bendey-gold"
+              >
+                {{ c.flag }} Bendey {{ c.name }}
+              </NuxtLink>
+              <NuxtLink to="/" class="text-slate-300 transition hover:text-bendey-gold">🌎 Otros países</NuxtLink>
+            </div>
           </div>
         </div>
 
@@ -61,7 +85,7 @@ async function goToSection(id) {
             </h3>
             <ul class="mt-4 space-y-2">
               <li v-for="r in solutionRoutes" :key="r.to">
-                <NuxtLink :to="r.to" class="text-slate-300 transition hover:text-bendey-gold">{{ r.label }}</NuxtLink>
+                <NuxtLink :to="lp(r.to)" class="text-slate-300 transition hover:text-bendey-gold">{{ r.label }}</NuxtLink>
               </li>
             </ul>
           </div>
@@ -72,7 +96,7 @@ async function goToSection(id) {
             </h3>
             <ul class="mt-4 space-y-2">
               <li v-for="r in tutorialRoutes" :key="r.to">
-                <NuxtLink :to="r.to" class="text-slate-300 transition hover:text-bendey-gold">{{ r.label }}</NuxtLink>
+                <NuxtLink :to="lp(r.to)" class="text-slate-300 transition hover:text-bendey-gold">{{ r.label }}</NuxtLink>
               </li>
             </ul>
           </div>
@@ -82,12 +106,12 @@ async function goToSection(id) {
               Navegación
             </h3>
             <ul class="mt-4 space-y-2">
-              <li><NuxtLink to="/" class="text-slate-300 transition hover:text-bendey-gold">Inicio</NuxtLink></li>
+              <li><NuxtLink :to="lp('/')" class="text-slate-300 transition hover:text-bendey-gold">Inicio</NuxtLink></li>
               <li><button type="button" class="cursor-pointer text-slate-300 transition hover:text-bendey-gold" @click="goToSection('modulos')">Módulos</button></li>
               <li><button type="button" class="cursor-pointer text-slate-300 transition hover:text-bendey-gold" @click="goToSection('caracteristicas')">Características</button></li>
-              <li><NuxtLink to="/apps" class="text-slate-300 transition hover:text-bendey-gold">Descargar apps</NuxtLink></li>
-              <li><NuxtLink to="/precios" class="text-slate-300 transition hover:text-bendey-gold">Precios</NuxtLink></li>
-              <li><NuxtLink to="/contacto" class="text-slate-300 transition hover:text-bendey-gold">Contacto</NuxtLink></li>
+              <li><NuxtLink :to="lp('/apps')" class="text-slate-300 transition hover:text-bendey-gold">Descargar apps</NuxtLink></li>
+              <li><NuxtLink :to="lp('/precios')" class="text-slate-300 transition hover:text-bendey-gold">Precios</NuxtLink></li>
+              <li><NuxtLink :to="lp('/contacto')" class="text-slate-300 transition hover:text-bendey-gold">Contacto</NuxtLink></li>
             </ul>
           </div>
 
