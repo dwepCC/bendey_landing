@@ -22,7 +22,7 @@ useHead({
             contactPoint: {
               '@type': 'ContactPoint',
               contactType: 'customer support',
-              telephone: '+51931459096',
+              telephone: '+51947385219',
               availableLanguage: ['es'],
               areaServed: ENABLED_COUNTRIES.map((c) => c.iso),
             },
