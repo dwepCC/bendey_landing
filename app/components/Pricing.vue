@@ -290,12 +290,12 @@ function isFeatured(plan) {
                       </svg>
                       <span>Exportación de reportes a Excel / PDF</span>
                     </li>
-                    <!-- Catálogo digital: anuncio, incluido para todos, no es diferenciador de pago -->
-                    <li class="flex items-start gap-2.5 text-sm text-slate-500">
-                      <svg class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                    <!-- Tienda online (módulo ecommerce): la incluyen todos los planes -->
+                    <li class="flex items-start gap-2.5 text-sm text-slate-700">
+                      <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                       </svg>
-                      <span>Catálogo digital (tienda online) — próximamente, incluido</span>
+                      <span>Tienda online con pedidos por WhatsApp</span>
                     </li>
                   </ul>
 
@@ -418,11 +418,11 @@ function isFeatured(plan) {
                     </svg>
                     <span>Exportación de reportes a Excel / PDF</span>
                   </li>
-                  <li class="flex items-start gap-2 text-sm text-slate-500">
-                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                  <li class="flex items-start gap-2 text-sm text-slate-700">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-bendey-navy" viewBox="0 0 20 20" fill="currentColor">
                       <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
-                    <span>Catálogo digital (tienda online) — próximamente, incluido</span>
+                    <span>Tienda online con pedidos por WhatsApp</span>
                   </li>
                 </ul>
 
