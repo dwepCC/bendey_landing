@@ -1,7 +1,9 @@
 <script setup>
 import { brand, homeNavigation } from '~/config/brand.js'
-import { PHONE_DISPLAY, WHATSAPP_URL, TEL_URL } from '~/config/contact.js'
+import { useContact } from '~/composables/useContact.js'
 import { solutionRoutesFor } from '~/config/seoRoutes.js'
+
+const { phoneDisplay, telUrl, whatsappUrl } = useContact()
 const { lp, cc } = useCountry()
 const solutionRoutes = computed(() => solutionRoutesFor(cc.value))
 
@@ -30,7 +32,7 @@ useSeo({
 
         <div class="mt-8 grid gap-4 sm:grid-cols-2">
           <a
-            :href="WHATSAPP_URL"
+            :href="whatsappUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-3 rounded-2xl bg-white p-5 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
@@ -40,12 +42,12 @@ useSeo({
             </span>
             <span>
               <span class="block text-sm font-semibold text-bendey-navy">WhatsApp</span>
-              <span class="block text-sm text-slate-500">{{ PHONE_DISPLAY }}</span>
+              <span class="block text-sm text-slate-500">{{ phoneDisplay }}</span>
             </span>
           </a>
 
           <a
-            :href="TEL_URL"
+            :href="telUrl"
             class="flex items-center gap-3 rounded-2xl bg-white p-5 shadow-[0_2px_16px_rgba(15,39,68,0.06)] ring-1 ring-slate-100 transition hover:shadow-md"
           >
             <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-bendey-gold/15 text-bendey-navy">
@@ -53,7 +55,7 @@ useSeo({
             </span>
             <span>
               <span class="block text-sm font-semibold text-bendey-navy">Teléfono</span>
-              <span class="block text-sm text-slate-500">{{ PHONE_DISPLAY }}</span>
+              <span class="block text-sm text-slate-500">{{ phoneDisplay }}</span>
             </span>
           </a>
         </div>

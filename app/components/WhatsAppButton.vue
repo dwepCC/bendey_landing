@@ -1,10 +1,12 @@
 <script setup>
-import { WHATSAPP_URL } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
+
+const { whatsappUrl } = useContact()
 </script>
 
 <template>
   <a
-    :href="WHATSAPP_URL"
+    :href="whatsappUrl"
     target="_blank"
     rel="noopener noreferrer"
     class="whatsapp-btn fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#20bd5a] sm:bottom-6 sm:left-6 sm:px-5 sm:py-3.5"

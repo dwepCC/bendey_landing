@@ -4,7 +4,9 @@
 // copy real ya existente en el sistema; no inventa funciones. Cada página pasa su
 // H1, intro, bloques y bullets, más el enlazado interno a las páginas hermanas.
 import { brand, homeNavigation } from '~/config/brand.js'
-import { WHATSAPP_URL } from '~/config/contact.js'
+import { useContact } from '~/composables/useContact.js'
+
+const { whatsappUrl } = useContact()
 const { lp, copy } = useCountry()
 
 defineProps({
@@ -46,7 +48,7 @@ const { openRegister } = useRegister()
             Empieza gratis
           </button>
           <a
-            :href="WHATSAPP_URL"
+            :href="whatsappUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-bendey-navy transition hover:border-slate-300 hover:shadow-sm"

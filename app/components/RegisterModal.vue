@@ -3,10 +3,12 @@ import { ref, computed, watch } from 'vue'
 import { apiFetch } from '../composables/useApi.js'
 import { getStoredReferral, normalizeReferralCode } from '../composables/useReferral.js'
 import { trackConversion } from '../config/analytics.js'
-import { WHATSAPP_URL } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
 import { ENABLED_COUNTRIES, COUNTRY_LIST } from '../config/countries.js'
 import { COUNTRY_COPY } from '../config/countryCopy.js'
-import { resolveDefaultSignupPlan } from '../composables/usePlans.js'
+import { fetchPlans, resolveDefaultSignupPlan } from '../composables/usePlans.js'
+
+const { whatsappUrl } = useContact()
 const { lp, country: pageCountry, cc } = useCountry()
 // En la portada general se marca el país detectado (no se elige solo: la persona confirma).
 const { detected, detect } = useDetectedCountry()
@@ -44,7 +46,7 @@ watch(signupCountry, async (iso) => {
   resetTaxId()
   if (!iso || iso === cc.value.iso || !selfServiceCountries.includes(iso)) return
   try {
-    const res = await apiFetch(`/api/public/plans?country=${iso}`)
+    const res = await fetchPlans(iso)
     ownPlans.value = res.data || []
   } catch {
     ownPlans.value = []
@@ -367,7 +369,7 @@ async function submit() {
             Escríbenos y te activamos la cuenta.
           </p>
           <a
-            :href="WHATSAPP_URL"
+            :href="whatsappUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"

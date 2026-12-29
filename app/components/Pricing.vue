@@ -1,7 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { usePlans } from '../composables/usePlans.js'
-import { WHATSAPP_URL as whatsappUrl } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
+
+const { whatsappUrl } = useContact()
 
 // showHeading: false cuando la página que embebe este componente ya trae su propio
 // H1 + bajada (p. ej. /precios) — evita el título y la bajada duplicados que se

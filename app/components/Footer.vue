@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { PHONE_DISPLAY, TEL_URL, WHATSAPP_URL } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
 import { solutionRoutesFor, tutorialRoutesFor } from '../config/seoRoutes.js'
 import { ENABLED_COUNTRIES, DEFAULT_COUNTRY } from '../config/countries.js'
+
+const { phoneDisplay, telUrl, whatsappUrl } = useContact()
 
 defineProps({
   brand: { type: Object, required: true },
@@ -129,18 +131,18 @@ async function goToSection(id) {
             </h3>
             <ul class="mt-4 space-y-2 text-slate-300">
               <li>
-                <a :href="TEL_URL" class="transition hover:text-amber-400">
-                  Teléfono: {{ PHONE_DISPLAY }}
+                <a :href="telUrl" class="transition hover:text-amber-400">
+                  Teléfono: {{ phoneDisplay }}
                 </a>
               </li>
               <li>
                 <a
-                  :href="WHATSAPP_URL"
+                  :href="whatsappUrl"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="transition hover:text-emerald-400"
                 >
-                  WhatsApp: {{ PHONE_DISPLAY }}
+                  WhatsApp: {{ phoneDisplay }}
                 </a>
               </li>
               <li>

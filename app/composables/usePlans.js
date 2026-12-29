@@ -1,5 +1,12 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { apiFetch } from './useApi.js'
+import { getStoredReferral } from './useReferral.js'
+
+/** Planes de un país. Con un enlace de aliado guardado, los de ese aliado (el servidor decide si vale). */
+export function fetchPlans(iso) {
+  const code = getStoredReferral()
+  return apiFetch(`/api/public/plans?country=${iso}${code ? `&ref=${code}` : ''}`)
+}
 
 /** Plan asignado cuando el usuario se registra sin elegir uno en la landing. */
 export function resolveDefaultSignupPlan(plans) {
@@ -23,7 +30,7 @@ export function usePlans() {
     loading.value = true
     error.value = null
     try {
-      const res = await apiFetch(`/api/public/plans?country=${cc.value.iso}`)
+      const res = await fetchPlans(cc.value.iso)
       plans.value = res.data || []
     } catch (e) {
       plans.value = []

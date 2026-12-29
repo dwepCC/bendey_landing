@@ -75,6 +75,7 @@ export async function validateReferral(code) {
       valid: true,
       code: data.referral_code || normalized,
       sellerName: data.seller_name || '',
+      country: data.country || '',
     }
   } catch {
     return { valid: false, code: normalized }

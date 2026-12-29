@@ -1,5 +1,7 @@
 <script setup>
-import { WHATSAPP_URL } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
+
+const { whatsappUrl } = useContact()
 const { lp } = useCountry()
 
 const emit = defineEmits(['register'])
@@ -36,7 +38,7 @@ const emit = defineEmits(['register'])
           Registrar mi empresa gratis
         </button>
         <a
-          :href="WHATSAPP_URL"
+          :href="whatsappUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="text-sm text-slate-500 underline-offset-4 hover:text-bendey-navy hover:underline"

@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { WHATSAPP_URL } from '../config/contact.js'
+import { useContact } from '~/composables/useContact.js'
+
+const { whatsappUrl } = useContact()
 const { lp, cc, copy } = useCountry()
 
 defineProps({
@@ -161,7 +163,7 @@ onUnmounted(() => {
               </svg>
             </NuxtLink>
             <a
-              :href="WHATSAPP_URL"
+              :href="whatsappUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-2 rounded-lg border border-emerald-400 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
