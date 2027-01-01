@@ -24,7 +24,11 @@ let toma = null
 let girando = false
 function ladea() {
   if (!equipos.value) return
-  equipos.value.style.transform = `rotateX(${(3 - my * 1.2).toFixed(2)}deg) rotateY(${(-11 + mx * 2.5 + vuelta).toFixed(2)}deg)`
+  // Con un equipo elegido se ve de frente y quieto, para poder leer la pantalla; solo gira si lo arrastran.
+  const junto = foco.value === 'ambos'
+  const x = junto ? 3 - my * 1.2 : 0
+  const y = (junto ? -11 + mx * 2.5 : 0) + vuelta
+  equipos.value.style.transform = x || y ? `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)` : 'none'
 }
 function inclina(e) {
   if (e.pointerType !== 'mouse' || quieto || toma != null) return
@@ -63,7 +67,12 @@ function enfoca(q) {
 function sigue() {
   if (!girando) actual.value = (actual.value + 1) % momentos.value.length
 }
-onMounted(() => (quieto = sinMovimiento()))
+watch(foco, ladea)
+onMounted(() => {
+  quieto = sinMovimiento()
+  // En pantallas chicas los dos juntos no se alcanzan a leer: se empieza por el celular.
+  if (window.innerWidth <= 640) foco.value = 'cel'
+})
 </script>
 
 <template>
@@ -86,13 +95,13 @@ onMounted(() => (quieto = sinMovimiento()))
               <div class="pc" @click="enfoca('pc')">
                 <div class="monitor">
                   <i style="transform: translateZ(-9px); background: #0c131b" /><i style="transform: translateZ(-18px); background: #27313d" /><i style="transform: translateZ(-27px); background: #3a4653" />
-                  <div class="marco"><img :key="m.pc" :src="m.pc" :alt="`${nombreApp} en computadora: ${m.titulo}`" draggable="false" loading="lazy"></div>
+                  <div class="marco"><img :key="m.pc.src" v-bind="m.pc" sizes="(max-width: 1020px) 90vw, 830px" :alt="`${nombreApp} en computadora: ${m.titulo}`" draggable="false" loading="lazy"></div>
                 </div>
                 <div class="cuello" aria-hidden="true" /><div class="base" aria-hidden="true" />
               </div>
               <div class="cel" @click="enfoca('cel')">
                 <i style="transform: translateZ(-7px); background: #4b5866" /><i class="fondo" style="transform: translateZ(-14px); background: #2c3743" />
-                <div class="marco"><img :key="m.cel" :src="m.cel" :alt="`${nombreApp} en celular: ${m.titulo}`" draggable="false" loading="lazy"></div>
+                <div class="marco"><img :key="m.cel.src" v-bind="m.cel" sizes="280px" :alt="`${nombreApp} en celular: ${m.titulo}`" draggable="false" loading="lazy"></div>
                 <button type="button" class="toque" :style="punto" :aria-label="m.toque" @click.stop="sigue"><span /></button>
               </div>
             </div>
@@ -129,7 +138,7 @@ onMounted(() => (quieto = sinMovimiento()))
 .equipos { position: relative; padding: 0 13% 5% 0; transform-style: preserve-3d; transform: rotateX(3deg) rotateY(-11deg); transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sombra { position: absolute; left: 12%; right: 0; bottom: -4%; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 35, 10, 0.5), rgba(70, 35, 10, 0)); transform: translateZ(-60px); }
 .pc, .cel, .monitor { transform-style: preserve-3d; }
-.pc, .cel { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pc, .cel { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pc { position: relative; }
 .monitor { position: relative; }
 .monitor i, .cel i { position: absolute; inset: 0; border-radius: 18px; }
@@ -139,15 +148,18 @@ onMounted(() => (quieto = sinMovimiento()))
 .monitor .marco img { aspect-ratio: 16 / 9; border-radius: 9px; }
 .cuello { width: 24%; height: 26px; margin: 0 auto; background: linear-gradient(90deg, #2b3745, #465462, #2b3745); }
 .base { width: 40%; height: 10px; margin: 0 auto; background: #17202b; border-radius: 8px 8px 2px 2px; }
-.cel { position: absolute; right: 0; bottom: 0; width: 23%; min-width: 104px; transform: translateZ(100px) rotateY(7deg); }
+.cel { position: absolute; right: 0; bottom: 0; width: 26%; min-width: 104px; transform: translateZ(60px) rotateY(7deg); }
 .cel i, .cel .marco { border-radius: clamp(14px, 2.2vw, 28px); }
 .cel .fondo { box-shadow: 0 30px 44px -10px rgba(60, 30, 10, 0.6); }
 .cel .marco { padding: 5%; }
 .cel .marco img { aspect-ratio: 9 / 20; border-radius: clamp(10px, 1.7vw, 22px); }
-.ve-pc > .pc { transform: translateZ(70px) translateX(7%) rotateY(10deg); }
+.ve-pc > .pc { transform: translateX(6%); }
 .ve-pc > .cel { transform: translateZ(-70px) translate(26%, 0) scale(0.8); }
 .ve-cel > .pc { transform: translateZ(-130px); }
-.ve-cel > .cel { transform: translateZ(190px) translate(-70%, -3%) rotateY(10deg) scale(1.14); }
+/* De frente y sin escalar: es lo que mantiene nítida la pantalla. */
+.ve-cel > .cel { width: 310px; transform: translateX(-45%); }
+.ve-cel > .cel :is(i, .marco) { border-radius: 32px; }
+.ve-cel > .cel .marco img { border-radius: 20px; }
 .toque { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; transform: translateZ(8px); }
 .toque span, .toque span::after { position: absolute; inset: 17px; border-radius: 50%; }
 .toque span { background: #fff; border: 5px solid #1f6fd6; box-shadow: 0 3px 10px rgba(10, 20, 40, 0.5); }
@@ -159,7 +171,12 @@ onMounted(() => (quieto = sinMovimiento()))
 @keyframes onda { 0% { transform: scale(1); opacity: 0.9; } 75%, 100% { transform: scale(2.3); opacity: 0; } }
 @media (max-width: 1020px) {
   .adorno { display: none; }
-  .vitrina { grid-template-columns: minmax(0, 1fr); gap: 60px; }
+  .vitrina { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .escenario { display: flex; flex-direction: column; }
+  .vistas { order: -1; padding: 0 0 34px; }
+  .giro { margin-bottom: 60px; }
+  .equipos { display: flex; flex-direction: column; justify-content: flex-end; }
+  .ve-cel { min-height: 680px; }
 }
-@media (max-width: 640px) { .sala { padding: 64px 18px 0; } .vistas { padding-bottom: 84px; } }
+@media (max-width: 640px) { .sala { padding: 64px 18px 0; } .ve-cel > .cel { width: min(320px, 84vw); right: 50%; transform: translateX(50%); } .ve-cel > .pc { opacity: 0; } .ve-cel { min-height: 690px; } }
 </style>

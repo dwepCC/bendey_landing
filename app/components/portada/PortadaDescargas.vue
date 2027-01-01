@@ -2,14 +2,15 @@
 // Aplicaciones para instalar. Los enlaces, las versiones y los tamaños vienen del servidor.
 import { useApplications } from '~/composables/useApplications.js'
 import { buildDownloadRows } from '~/composables/applicationDownloads.js'
+import { capturaCel } from '~/config/portada.js'
 
 defineEmits(['register'])
 const { lp } = useCountry()
 const { applications, resolvePublicUrl, formatFileSize } = useApplications()
 
 const FICHAS = [
-  { code: 'bendey-erp', clase: 'erp', nombre: 'Bendey', logo: '/portada/logoerp.png', qr: '/portada/qrerp.png', cel: '/portada/ec1.webp', alt: 'Bendey en el celular: escaneando un producto para venderlo', titulo: 'Para tiendas, bodegas y comercios', texto: 'Vende con el escáner de tu celular, controla el stock y emite tus comprobantes electrónicos.' },
-  { code: 'bendey-resto', clase: 'res', nombre: 'Bendey Resto', logo: '/portada/logoresto.png', qr: '/portada/qrresto.png', cel: '/portada/rc2.webp', alt: 'Bendey Resto en el celular: tomando el pedido de la mesa 4', titulo: 'Para restaurantes, pollerías y cafés', texto: 'El mozo toma el pedido en su celular, cocina lo ve al instante y caja cobra.' },
+  { code: 'bendey-erp', clase: 'erp', nombre: 'Bendey', logo: '/portada/logoerp.png', qr: '/portada/qrerp.png', cel: capturaCel('ec1'), alt: 'Bendey en el celular: escaneando un producto para venderlo', titulo: 'Para tiendas, bodegas y comercios', texto: 'Vende con el escáner de tu celular, controla el stock y emite tus comprobantes electrónicos.' },
+  { code: 'bendey-resto', clase: 'res', nombre: 'Bendey Resto', logo: '/portada/logoresto.png', qr: '/portada/qrresto.png', cel: capturaCel('rc2'), alt: 'Bendey Resto en el celular: tomando el pedido de la mesa 4', titulo: 'Para restaurantes, pollerías y cafés', texto: 'El mozo toma el pedido en su celular, cocina lo ve al instante y caja cobra.' },
 ]
 const apps = computed(() =>
   FICHAS.map((f) => {
@@ -54,7 +55,7 @@ const detalle = (d) => [d.version && `versión ${d.version}`, d.size].filter(Boo
               <span>Apunta con tu cámara y se abre en Google Play</span>
             </div>
           </div>
-          <div class="movil"><img :src="a.cel" :alt="a.alt" loading="lazy"></div>
+          <div class="movil"><img v-bind="a.cel" sizes="250px" :alt="a.alt" loading="lazy"></div>
           <details v-if="a.descripcion"><summary>Conocer más de {{ a.nombre }}</summary><p>{{ a.descripcion }}</p></details>
         </article>
       </div>

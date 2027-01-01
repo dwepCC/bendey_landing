@@ -87,9 +87,18 @@ export function juegoDe(app, pais) {
   }
 }
 
+// Cada captura está en varios tamaños para que el navegador use la más parecida a como se ve: una imagen mucho más
+// grande, achicada dentro de un equipo en 3D, sale borrosa. Se generan desde las capturas originales de marketing.
+const captura = (nombre, anchos) => ({
+  src: foto(`${nombre}-${anchos[0]}`),
+  srcset: anchos.map((a) => `${foto(`${nombre}-${a}`)} ${a}w`).join(', '),
+})
+export const capturaCel = (nombre) => captura(nombre, [360, 720, 1080])
+export const capturaPc = (nombre) => captura(nombre, [860, 1720])
+
 // Cada momento: título, texto y dónde tocar en la pantalla del celular (en %) para pasar al siguiente.
 export function momentosDe(app, pais) {
-  const pantallas = (letra, i) => ({ pc: foto(`${letra}pc${i + 1}`), cel: foto(`${letra}c${i + 1}`) })
+  const pantallas = (letra, i) => ({ pc: capturaPc(`${letra}pc${i + 1}`), cel: capturaCel(`${letra}c${i + 1}`) })
   const lista =
     app === 'tienda'
       ? [
@@ -208,8 +217,17 @@ export function funcionesDe(copyPais) {
 }
 
 /**
- * Negocios que trabajan con Bendey. Solo con permiso escrito del cliente. Mientras esté vacía, la sección invita a aparecer.
- * Logos en public/portada/clientes/. Ejemplo:
- *   { nombre: 'Mi Negocio', logo: '/portada/clientes/mi-negocio.webp', resena: '…', autor: 'Nombre, cargo', ciudad: 'Cusco' }
+ * Negocios que trabajan con Bendey: clientes reales que dieron permiso (31-dic-2026) para mostrar su logo.
+ * Se muestra solo el nombre comercial, nunca la razón social ni el nombre del titular.
+ * `fondo`: color del propio logo, para que no se vea recortado. Los .svg son dibujos del rubro, para quien no tiene logo.
+ * Reseña, opcional y solo escrita por el cliente: { resena: '…', autor: 'Nombre, cargo', ciudad: 'Cusco' }
  */
-export const CLIENTES = []
+const logo = (archivo) => `/portada/clientes/${archivo}`
+export const CLIENTES = [
+  { nombre: 'Caldoso AQP', rubro: 'Restaurante', logo: logo('caldoso.webp'), fondo: '#fdfeff' },
+  { nombre: 'El Braserito', rubro: 'Anticuchos y parrillas', logo: logo('el-braserito.webp'), fondo: '#ffffff' },
+  { nombre: 'Noba Coffe', rubro: 'Café de especialidad', logo: logo('noba-coffe.webp'), fondo: '#fbf2eb' },
+  { nombre: 'Vani Café & Pastel', rubro: 'Cafetería y pastelería', logo: logo('vani.webp'), fondo: '#ffffff' },
+  { nombre: 'Sabores', rubro: 'Restaurante y cafetería', logo: logo('sabores.webp'), fondo: '#000000' },
+  { nombre: 'Adrial', rubro: 'Suministros y calzados', logo: logo('calzado.svg'), fondo: '#e9f1fa' },
+]
