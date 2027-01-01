@@ -1,0 +1,52 @@
+/* Estilos comunes de la portada interactiva. Solo los cargan las portadas (PortadaMarco.vue). */
+@import '@fontsource/gabarito/latin-700.css';
+@import '@fontsource/gabarito/latin-800.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/lilita-one/latin-400.css';
+
+.portada {
+  --titular: 'Gabarito', system-ui, sans-serif;
+  --letrero: 'Lilita One', system-ui, sans-serif;
+  --cta: #17406f;
+  --marca: linear-gradient(160deg, #2c5f9c, #17406f);
+  --brillo: rgba(23, 64, 111, 0.75);
+  --tinta: #0f2744;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #0f2744;
+  overflow-x: clip;
+}
+.portada.resto {
+  --cta: #a32a2b;
+  --marca: linear-gradient(160deg, #c24a44, #8c2427);
+  --brillo: rgba(140, 30, 32, 0.7);
+  --tinta: #4f1216;
+}
+.portada button { cursor: pointer; }
+.portada button:disabled { cursor: default; }
+.portada :is(button, a, input, summary):focus-visible { outline: 3px solid #1f6fd6; outline-offset: 3px; }
+
+.pt-seccion { padding: 88px 24px; scroll-margin-top: 64px; }
+.pt-ancho { max-width: 1240px; margin: 0 auto; }
+.pt-h2 { margin: 0; font-family: var(--titular); font-weight: 800; font-size: clamp(32px, 4vw, 50px); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
+.pt-bajada { margin: 14px 0 0; font-size: 19px; max-width: 42em; }
+.pt-enlace { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pt-boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 26px; border-radius: 999px; background: var(--cta); color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; box-shadow: 0 14px 26px -12px var(--brillo); }
+.pt-boton:hover { filter: brightness(1.12); }
+.pt-boton small { font-size: 14px; font-weight: 500; }
+.pt-opciones { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 14px 28px -18px rgba(15, 39, 68, 0.6); }
+.pt-opciones button { min-height: 46px; padding: 0 18px; border-radius: 999px; font-weight: 600; line-height: 1.15; }
+.pt-opciones button[aria-pressed='true'] { background: var(--marca); color: #fff; }
+
+html[data-jugando] .assistant-teaser { display: none; }
+@media (max-width: 640px) {
+  html[data-jugando] :is(.whatsapp-btn, .assistant-btn) { display: none; }
+  .pt-seccion { padding: 64px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada *, .portada *::after { animation: none !important; transition: none !important; }
+}

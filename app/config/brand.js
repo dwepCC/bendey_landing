@@ -13,6 +13,7 @@ export const homeNavigation = [
   { label: 'Inicio', to: '/' },
   { label: 'Módulos', section: 'modulos' },
   { label: 'Características', section: 'caracteristicas' },
+  { label: 'Videos', section: 'videos' },
   { label: 'Apps', to: '/apps' },
   { label: 'Precios', to: '/precios' },
   { label: 'Contacto', to: '/contacto' },

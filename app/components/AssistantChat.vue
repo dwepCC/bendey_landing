@@ -405,7 +405,7 @@ function goRegister() {
   <!-- Burbuja proactiva -->
   <div
     v-if="showTeaser && !open"
-    class="fixed bottom-24 right-4 z-50 flex max-w-[15rem] items-start gap-2 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5 sm:bottom-28 sm:right-6"
+    class="assistant-teaser fixed bottom-24 right-4 z-50 flex max-w-[15rem] items-start gap-2 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5 sm:bottom-28 sm:right-6"
   >
     <img :src="avatarSrc" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover" />
     <button @click="openFromTeaser" class="text-left text-sm text-slate-700">
